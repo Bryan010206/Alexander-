@@ -1,0 +1,8 @@
+# Dependencias (se instalan con instalar.bat)
+node_modules/
+# Configuración propia de cada PC (la crea instalar.bat)
+config.json
+# Registros
+*.log
+# Archivos temporales de Office
+~$*

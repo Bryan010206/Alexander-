@@ -1,0 +1,15 @@
+{
+  "name": "autolote-royal",
+  "version": "1.0.0",
+  "description": "Página web, base de datos y conexión a Excel de Autolote Royal",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "instalar-bd": "node scripts/instalar-bd.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mssql": "^11.0.1",
+    "msnodesqlv8": "^4.5.0"
+  }
+}

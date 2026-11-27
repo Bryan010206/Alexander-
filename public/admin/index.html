@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel · Autolote Royal</title>
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilos.css?v=3">
+  <link rel="stylesheet" href="/css/admin.css?v=3">
+</head>
+<body class="panel">
+  <!-- Ingreso con PIN -->
+  <section class="login" id="login">
+    <form id="form-login">
+      <img src="/img/logo.png" alt="Autolote Royal">
+      <h1>Panel administrativo</h1>
+      <p>Compras, ventas e inventario conectados a SQL Server.</p>
+      <input id="pin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN de administrador" autocomplete="current-password" required>
+      <button class="btn btn-azul" type="submit">Entrar</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </form>
+  </section>
+
+  <div class="app" id="app" hidden>
+    <aside class="lateral">
+      <img class="logo" src="/img/logo-escudo.png" alt="Autolote Royal">
+      <button data-vista="resumen" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumen</button>
+      <button data-vista="inventario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 17h14l-1.5-6.5a2 2 0 0 0-2-1.5h-7a2 2 0 0 0-2 1.5L5 17ZM7 20v-3M17 20v-3"/></svg>Inventario</button>
+      <button data-vista="compra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Registrar compra</button>
+      <button data-vista="venta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h13M12 7l5 5-5 5M21 4v16"/></svg>Registrar venta</button>
+      <button data-vista="compras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6"/></svg>Historial de compras</button>
+      <button data-vista="ventas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6"/></svg>Historial de ventas</button>
+      <div class="abajo">
+        <p class="excel-vivo"><span class="punto-vivo" aria-hidden="true"></span>Excel se actualiza solo cada minuto</p>
+        <a href="/">← Ver catálogo público</a>
+      </div>
+    </aside>
+
+    <main class="principal">
+      <!-- RESUMEN -->
+      <section class="vista activa" id="v-resumen">
+        <div class="barra"><div><h1>Resumen</h1><p id="actualizado">Cargando…</p></div></div>
+        <div class="kpis">
+          <div class="kpi azul"><small>Disponibles</small><b id="r-disp">–</b><span id="r-valor">–</span></div>
+          <div class="kpi"><small>Vendidos</small><b id="r-vend">–</b><span>vehículos en el período</span></div>
+          <div class="kpi"><small>Ventas (sin IVA)</small><b id="r-ventas">–</b><span>acumuladas</span></div>
+          <div class="kpi"><small>Utilidad bruta</small><b id="r-util">–</b><span id="r-margen">–</span></div>
+        </div>
+        <div class="tarjeta">
+          <h2>Ventas vs. costo por mes</h2>
+          <p class="sub">Sale de la vista <code>vw_ResumenMensual</code>, la misma que usa Excel.</p>
+          <div class="grafica" id="grafica"></div>
+          <div class="leyenda"><span><i style="background:var(--azul)"></i>Ventas</span><span><i style="background:var(--plata-claro)"></i>Costo de ventas</span></div>
+        </div>
+      </section>
+
+      <!-- INVENTARIO -->
+      <section class="vista" id="v-inventario">
+        <div class="barra"><div><h1>Inventario</h1><p>Todos los vehículos registrados en la base de datos.</p></div>
+          <select id="f-estado" aria-label="Filtrar por estado"><option value="Disponible">Disponibles</option><option value="Vendido">Vendidos</option><option value="todos">Todos</option></select></div>
+        <div class="tarjeta tabla-wrap"><table id="t-inventario"></table></div>
+      </section>
+
+      <!-- REGISTRAR COMPRA -->
+      <section class="vista" id="v-compra">
+        <div class="barra"><div><h1>Registrar compra</h1><p>El vehículo entra al inventario y al catálogo al instante.</p></div></div>
+        <form class="tarjeta form" id="form-compra">
+          <label>Fecha<input type="date" name="fecha" required></label>
+          <label class="doble">Proveedor<select name="proveedorId" id="sel-proveedor" required></select></label>
+          <label>Marca<input name="marca" required placeholder="Toyota"></label>
+          <label>Modelo<input name="modelo" required placeholder="Corolla"></label>
+          <label>Año<input name="anio" type="number" min="1990" max="2028" required placeholder="2022"></label>
+          <label>Tipo<select name="tipo" required><option>Sedán</option><option>SUV</option><option>Pick-up</option><option>Compacto</option></select></label>
+          <label>Color<select name="color" required><option>Blanco</option><option>Gris plata</option><option>Plateado</option><option>Negro</option><option>Rojo</option><option>Azul</option><option>Gris oscuro</option><option>Blanco perla</option></select></label>
+          <label>Kilometraje<input name="kilometraje" type="number" min="0" required placeholder="45000"></label>
+          <label>Transmisión<select name="transmision"><option>Automática</option><option>Manual</option></select></label>
+          <label>Combustible<select name="combustible"><option>Gasolina</option><option>Diésel</option><option>Híbrido</option></select></label>
+          <label>Forma de pago<select name="formaPago"><option>Transferencia</option><option>Cheque</option><option>Efectivo</option></select></label>
+          <label>Costo de compra (sin IVA)<input name="costo" type="number" min="1" step="0.01" required placeholder="15000"></label>
+          <label>Precio de venta (sin IVA)<input name="precioVenta" type="number" min="1" step="0.01" placeholder="Sugerido: costo + 25%"></label>
+          <label>Descripción<input name="descripcion" placeholder="Opcional"></label>
+          <label class="todo">Foto del vehículo (opcional)<input type="file" name="foto" id="foto-compra" accept="image/jpeg,image/png,image/webp"><img class="foto-previa" id="previa-compra" alt="" hidden></label>
+          <div class="calculo">
+            <div><small>Costo</small><b id="c-costo">$0.00</b></div>
+            <div><small>IVA crédito fiscal 13%</small><b id="c-iva">$0.00</b></div>
+            <div><small>Total a pagar</small><b id="c-total">$0.00</b></div>
+            <div><small>Precio sugerido</small><b id="c-sug">$0.00</b></div>
+          </div>
+          <div class="acciones"><button class="btn btn-azul" type="submit">Guardar compra</button><span class="sub">Se crea la compra, el detalle y el vehículo en SQL Server.</span></div>
+        </form>
+      </section>
+
+      <!-- REGISTRAR VENTA -->
+      <section class="vista" id="v-venta">
+        <div class="barra"><div><h1>Registrar venta</h1><p>El vehículo pasa a "Vendido" y sale del catálogo.</p></div></div>
+        <form class="tarjeta form" id="form-venta">
+          <label class="doble">Vehículo<select name="vehiculoId" id="sel-vehiculo" required></select></label>
+          <label>Fecha<input type="date" name="fecha" required></label>
+          <div class="vista-previa" id="previa"></div>
+          <div class="radio-fila" role="radiogroup" aria-label="Cliente">
+            <label><input type="radio" name="tipoCliente" value="nuevo" checked> Cliente nuevo</label>
+            <label><input type="radio" name="tipoCliente" value="existente"> Cliente registrado</label>
+          </div>
+          <div class="todo form" id="cliente-nuevo" style="padding:0">
+            <label>Nombre completo<input name="clienteNombre" placeholder="Nombre del cliente"></label>
+            <label>DUI<input name="clienteDUI" placeholder="00000000-0" maxlength="10"></label>
+            <label>Teléfono<input name="clienteTelefono" placeholder="7000-0000"></label>
+          </div>
+          <label class="doble" id="cliente-existente" hidden>Cliente<select name="clienteId" id="sel-cliente"></select></label>
+          <label>Precio de venta (sin IVA)<input name="precio" type="number" min="1" step="0.01" required></label>
+          <label>Forma de pago<select name="formaPago"><option>Contado</option><option>Financiamiento bancario</option></select></label>
+          <label>Vendedor<select name="vendedor"><option>Carlos Alberto Torres Hernández</option><option>José Miguel Quineta Martínez</option></select></label>
+          <div class="calculo">
+            <div><small>Precio</small><b id="v-precio">$0.00</b></div>
+            <div><small>IVA débito fiscal 13%</small><b id="v-iva">$0.00</b></div>
+            <div><small>Total a cobrar</small><b id="v-total">$0.00</b></div>
+            <div><small>Utilidad bruta</small><b id="v-util">$0.00</b></div>
+          </div>
+          <div class="acciones"><button class="btn btn-azul" type="submit">Guardar venta</button></div>
+        </form>
+      </section>
+
+      <!-- HISTORIALES -->
+      <section class="vista" id="v-compras">
+        <div class="barra"><div><h1>Historial de compras</h1><p>Vista <code>vw_Compras</code>.</p></div></div>
+        <div class="tarjeta tabla-wrap"><table id="t-compras"></table></div>
+      </section>
+      <section class="vista" id="v-ventas">
+        <div class="barra"><div><h1>Historial de ventas</h1><p>Vista <code>vw_Ventas</code>.</p></div></div>
+        <div class="tarjeta tabla-wrap"><table id="t-ventas"></table></div>
+      </section>
+    </main>
+  </div>
+
+  <input type="file" id="foto-input" accept="image/jpeg,image/png,image/webp" hidden>
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+  <script src="/js/autos.js?v=3"></script>
+  <script src="/js/admin.js?v=3"></script>
+</body>
+</html>

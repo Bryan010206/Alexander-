@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autolote Royal · Autos seminuevos en San Miguel</title>
+  <meta name="description" content="Autolote Royal: vehículos seminuevos revisados en nuestro taller, financiamiento, car wash y grúa en San Miguel, El Salvador.">
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="#inicio" aria-label="Autolote Royal, inicio"><img src="/img/logo.png" alt="Autolote Royal"></a>
+      <nav class="menu" aria-label="Principal">
+        <a href="#inventario">Inventario</a>
+        <a href="#servicios">Servicios</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <a class="btn btn-azul" href="https://wa.me/50370000000" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5Z"/></svg>
+        <span>Escríbenos</span>
+      </a>
+    </div>
+    <div class="cuadros" aria-hidden="true"></div>
+  </header>
+
+  <main id="inicio">
+    <section class="portada">
+      <div class="contenedor">
+        <div>
+          <p class="etiqueta">San Miguel · Zona Oriental</p>
+          <h1>Tu próximo auto, <span>revisado y listo</span> para la carretera.</h1>
+          <p class="lead">Vehículos seminuevos que pasan por nuestro taller antes de salir a la venta. Te ayudamos con el financiamiento y te lo entregamos con nuestra grúa.</p>
+          <div class="acciones">
+            <a class="btn btn-blanco" href="#inventario">Ver vehículos disponibles</a>
+            <a class="btn btn-borde" href="#contacto">Agendar una prueba de manejo</a>
+          </div>
+        </div>
+        <aside class="tablero" aria-label="Inventario en este momento">
+          <h3>Inventario en este momento</h3>
+          <div class="datos">
+            <div class="dato"><b id="k-disp">–</b><span>vehículos disponibles</span></div>
+            <div class="dato"><b id="k-desde">–</b><span>precio desde</span></div>
+            <div class="dato"><b id="k-suv">–</b><span>SUV y pick-ups</span></div>
+            <div class="dato"><b id="k-anio">–</b><span>modelo más reciente</span></div>
+          </div>
+          <p class="nota"><span class="punto-vivo" aria-hidden="true"></span>Datos en vivo desde nuestra base de datos</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="seccion" id="inventario">
+      <div class="contenedor">
+        <div class="titulo-seccion">
+          <div>
+            <p class="sobretitulo">Inventario</p>
+            <h2>Vehículos disponibles</h2>
+          </div>
+          <p>Precios con IVA incluido. Todos los vehículos tienen revisión mecánica de nuestro taller.</p>
+        </div>
+        <div class="filtros" role="group" aria-label="Filtrar por tipo">
+          <button class="chip" data-tipo="todos" aria-pressed="true">Todos</button>
+          <button class="chip" data-tipo="Sedán" aria-pressed="false">Sedán</button>
+          <button class="chip" data-tipo="SUV" aria-pressed="false">SUV</button>
+          <button class="chip" data-tipo="Pick-up" aria-pressed="false">Pick-up</button>
+          <button class="chip" data-tipo="Compacto" aria-pressed="false">Compacto</button>
+          <div class="buscar">
+            <input class="campo-buscar" id="buscar" type="search" placeholder="Buscar marca o modelo" aria-label="Buscar marca o modelo">
+            <select class="orden" id="orden" aria-label="Ordenar">
+              <option value="reciente">Más recientes</option>
+              <option value="menor">Precio: menor a mayor</option>
+              <option value="mayor">Precio: mayor a menor</option>
+            </select>
+          </div>
+        </div>
+        <div class="grilla" id="grilla" aria-live="polite"><div class="vacio">Cargando vehículos…</div></div>
+      </div>
+    </section>
+
+    <section class="seccion seccion-blanca" id="servicios">
+      <div class="contenedor">
+        <div class="titulo-seccion">
+          <div>
+            <p class="sobretitulo">Servicios</p>
+            <h2>Más que un autolote</h2>
+          </div>
+          <p>Te acompañamos antes y después de la compra.</p>
+        </div>
+        <div class="servicios">
+          <article class="servicio">
+            <div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z"/></svg></div>
+            <h3>Taller mecánico</h3>
+            <p>Revisión completa con escáner de diagnóstico y elevador hidráulico.</p>
+          </article>
+          <article class="servicio">
+            <div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg></div>
+            <h3>Car wash</h3>
+            <p>Lavado y pulido profesional para que tu auto luzca como nuevo.</p>
+          </article>
+          <article class="servicio">
+            <div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 16V8h9v8M12 11h4l3 3v2h-7M6.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM16.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg></div>
+            <h3>Grúa y entrega</h3>
+            <p>Llevamos tu vehículo hasta tu casa en San Miguel y alrededores.</p>
+          </article>
+          <article class="servicio">
+            <div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16v10H4zM4 11h16M8 15h3"/></svg></div>
+            <h3>Financiamiento</h3>
+            <p>Te ayudamos con el trámite de financiamiento bancario.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion" id="contacto">
+      <div class="contenedor contacto">
+        <div class="caja-azul">
+          <h2>¿Te gustó alguno?</h2>
+          <p>Escríbenos con el código del vehículo (por ejemplo VH-030) y te confirmamos la disponibilidad y una prueba de manejo.</p>
+          <a class="btn btn-blanco" href="https://wa.me/50370000000" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        </div>
+        <div class="info">
+          <div><small>Dirección</small><b>San Miguel, El Salvador</b></div>
+          <div><small>Horario</small><b>Lunes a sábado · 8:00 a. m. – 6:00 p. m.</b></div>
+          <div><small>Teléfono</small><b>[Número del negocio]</b></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <span>© 2026 Autolote Royal, S.A. de C.V. · Proyecto académico</span>
+      <a href="/admin">Panel administrativo →</a>
+    </div>
+  </footer>
+
+  <script src="/js/autos.js"></script>
+  <script src="/js/catalogo.js"></script>
+</body>
+</html>
