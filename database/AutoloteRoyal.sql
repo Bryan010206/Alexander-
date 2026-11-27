@@ -161,6 +161,8 @@ INSERT INTO dbo.Vehiculos (VehiculoId,Codigo,Marca,Modelo,Anio,Tipo,Color,Kilome
 (32,'VH-032',N'Mitsubishi',N'Montero Sport',2019,N'SUV',N'Rojo',27000,N'Automática',N'Diésel',23800.00,29800.00,N'Disponible','2027-07-15',N'Mitsubishi Montero Sport 2019, suv, automática, diésel. Revisado en nuestro taller.'),
 (33,'VH-033',N'Toyota',N'Yaris',2021,N'Compacto',N'Negro',66000,N'Automática',N'Gasolina',13900.00,17400.00,N'Disponible','2027-07-15',N'Toyota Yaris 2021, compacto, automática, gasolina. Revisado en nuestro taller.');
 SET IDENTITY_INSERT dbo.Vehiculos OFF;
+UPDATE dbo.Vehiculos SET Foto = '/fotos/VH-030-1795749235493.jpg' WHERE Codigo = 'VH-030';
+UPDATE dbo.Vehiculos SET Foto = '/fotos/VH-032-1795749237938.jpg' WHERE Codigo = 'VH-032';
 SET IDENTITY_INSERT dbo.Compras ON;
 INSERT INTO dbo.Compras (CompraId,Numero,Fecha,ProveedorId,FormaPago,Observacion) VALUES
 (1,'C-0001','2026-10-01',1,N'Transferencia',N'Compra de 10 vehículos'),
