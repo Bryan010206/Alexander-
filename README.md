@@ -3,6 +3,8 @@
 Proyecto académico de **AUTOLOTEROYAL, S.A. de C.V.**: catálogo de vehículos, panel de compras y ventas conectado a SQL Server, y un Excel que se actualiza solo con cada movimiento.
 
 ## En internet (GitHub + Vercel)
+**Página publicada:** https://alexander-psi-eight.vercel.app · Panel: https://alexander-psi-eight.vercel.app/admin · Guía: https://alexander-psi-eight.vercel.app/guia · Estado de la base: https://alexander-psi-eight.vercel.app/api/estado
+
 La página se publica en **Vercel** desde este repositorio de GitHub, y la base de datos es **PostgreSQL de Vercel** (Neon, plan gratis).
 Cada vez que se sube un cambio a la rama `main`, Vercel vuelve a publicar solo.
 
