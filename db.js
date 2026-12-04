@@ -60,8 +60,12 @@ let esquemaListo = null;
 function prepararBase() {
   if (!esquemaListo) esquemaListo = (async () => {
     const c = await getPool().connect();
+    // Todo dentro de una transacción con candado de transacción: funciona con el "pooler" de Neon
+    // (un candado de sesión puede quedarse pegado ahí) y se suelta solo al terminar.
     try {
-      await c.query('SELECT pg_advisory_lock(20262027)');          // una sola vez aunque lleguen varias visitas juntas
+      await c.query('BEGIN');
+      await c.query("SET LOCAL lock_timeout = '25s'");
+      await c.query('SELECT pg_advisory_xact_lock(20262028)');     // una sola vez aunque lleguen varias visitas juntas
       const r = await c.query(`SELECT to_regclass('public."Vehiculos"') AS t`);
       if (!r.rows[0].t) {
         await c.query(fs.readFileSync(path.join(__dirname, 'database', 'postgres.sql'), 'utf8'));
@@ -69,8 +73,11 @@ function prepararBase() {
         console.log('[BD] Base nueva: se crearon las tablas y se cargaron los datos del ejercicio.');
       }
       await c.query(fs.readFileSync(path.join(__dirname, 'database', 'migraciones.sql'), 'utf8'));
+      await c.query('COMMIT');
+    } catch (e) {
+      await c.query('ROLLBACK').catch(() => {});
+      throw e;
     } finally {
-      await c.query('SELECT pg_advisory_unlock(20262027)').catch(() => {});
       c.release();
     }
   })().catch(e => { esquemaListo = null; throw e; });
@@ -79,7 +86,7 @@ function prepararBase() {
 
 // Devuelve el resultado completo (filas + columnas con su tipo); q() devuelve solo las filas
 async function consulta(text, params = []) {
-  await prepararBase();
+  await prepararBase().catch(e => console.error('[BD] No se aplicaron los cambios a la base:', e.message));
   try {
     return await getPool().query(text, params);
   } catch (e) {
@@ -93,7 +100,7 @@ async function q(text, params = []) {
 
 // Varias consultas que se guardan todas o ninguna
 async function transaccion(fn) {
-  await prepararBase();
+  await prepararBase().catch(e => console.error('[BD] No se aplicaron los cambios a la base:', e.message));
   const c = await getPool().connect();
   try {
     await c.query('BEGIN');

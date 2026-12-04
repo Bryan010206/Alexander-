@@ -57,8 +57,15 @@ CREATE TABLE IF NOT EXISTS "VentasAnuladas" (
 );
 
 -- Quién registró cada compra y cada venta
-ALTER TABLE "Ventas"  ADD COLUMN IF NOT EXISTS "RegistradoPor" VARCHAR(80) NULL;
-ALTER TABLE "Compras" ADD COLUMN IF NOT EXISTS "RegistradoPor" VARCHAR(80) NULL;
+-- (se revisa antes para no bloquear las tablas en cada arranque)
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'Ventas' AND column_name = 'RegistradoPor') THEN
+    ALTER TABLE "Ventas" ADD COLUMN "RegistradoPor" VARCHAR(80) NULL;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'Compras' AND column_name = 'RegistradoPor') THEN
+    ALTER TABLE "Compras" ADD COLUMN "RegistradoPor" VARCHAR(80) NULL;
+  END IF;
+END $$;
 
 -- Registrar venta: el número sigue después de la última venta, contando también las anuladas
 CREATE OR REPLACE FUNCTION sp_registrar_venta(
