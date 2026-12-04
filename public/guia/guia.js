@@ -117,6 +117,11 @@ function filtrar(texto) {
 }
 let espera;
 buscador.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => filtrar(buscador.value), 150); });
+// El navegador a veces llena el buscador solo (por ejemplo con el usuario "admin") y esconde secciones: se limpia al abrir
+function limpiarBuscador() { if (buscador.value && document.activeElement !== buscador) { buscador.value = ''; filtrar(''); } }
+limpiarBuscador();
+window.addEventListener('pageshow', limpiarBuscador);
+setTimeout(limpiarBuscador, 600);
 
 // ======================= Imprimir / arriba =======================
 $('#imprimir').addEventListener('click', () => { $$('details').forEach(d => (d.open = true)); window.print(); });
