@@ -4,9 +4,7 @@
   "description": "Página web, base de datos (PostgreSQL en Vercel) y Excel de Autolote Royal",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "instalar-bd": "node scripts/instalar-bd.js",
-    "subir-vercel": "node scripts/subir-a-vercel.js"
+    "start": "node server.js"
   },
   "dependencies": {
     "express": "^4.21.2",

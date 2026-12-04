@@ -290,7 +290,7 @@ servidor.on('error', e => {
   }
   console.log('==============================================');
   console.log(`  El puerto ${PORT} sigue ocupado y no lo pude liberar.`);
-  console.log('  Cierra las otras ventanas negras del servidor y vuelve a abrir iniciar.bat.');
+  console.log('  Cierra las otras ventanas del servidor y vuelve a ejecutar npm start.');
   console.log('==============================================');
   process.exitCode = 1;
 });

@@ -290,7 +290,7 @@ async function traer(url) {
 
 async function actualizar() {
   if (location.protocol === 'file:') {
-    chip('#chip-excel', 'error', 'Sin conexión: abre la guía con iniciar.bat → http://localhost:3000/guia');
+    chip('#chip-excel', 'error', 'Sin conexión: revisa tu internet y recarga la página');
     chip('#chip-bd', 'error', 'Base de datos: sin conexión');
     return;
   }
