@@ -219,3 +219,14 @@ td small { color: var(--texto-suave); font-size: 12.5px; }
 .estado.pagado { background: #E1F4EA; color: var(--verde); }
 .estado.debe { background: #FBE3E1; color: var(--rojo); }
 @media (max-width: 600px) { .segmentos { display: flex; flex-wrap: nowrap; width: 100%; } .segmentos button { flex: 1; padding: 9px 8px; font-size: 14px; } }
+
+/* menú lateral: si la pantalla es baja, se compacta y hace scroll en vez de salirse */
+@media (min-width: 801px) {
+  .lateral { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .2) transparent; }
+  .lateral > * { flex-shrink: 0; }
+}
+@media (min-width: 801px) and (max-height: 860px) {
+  .lateral { padding: 14px 14px; gap: 2px; }
+  .lateral .logo { margin-bottom: 10px; height: 110px; width: 100%; object-fit: contain; }
+  .lateral button { padding: 8px 12px; }
+}
