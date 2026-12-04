@@ -2,7 +2,7 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
-const { q, resetPool, variableBase, CONFIG_FILE } = require('./db');
+const { q, consulta, resetPool, variableBase, CONFIG_FILE } = require('./db');
 const contabilidad = require('./contabilidad');
 const { generarExcel } = require('./excel-export');
 
@@ -178,6 +178,42 @@ app.get('/api/admin/excel', soloAdmin, ok(async (req, res) => {
   res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   res.setHeader('Content-Disposition', `attachment; filename="AutoloteRoyal_Datos_${fecha}.xlsx"`);
   res.send(buf);
+}));
+
+// ---------- Excel conectado (Power Query) ----------
+// El Excel conectado pide aquí cada vista cada minuto, desde cualquier computadora con internet.
+// La llave es el PIN del panel: Excel la guarda en esa PC (tipo «API web») y la manda como ?llave=
+const VISTAS_EXCEL = {
+  vw_Indicadores: '',
+  vw_Inventario: 'ORDER BY "Codigo"',
+  vw_Compras: 'ORDER BY "Fecha", "N° compra", "Codigo"',
+  vw_Ventas: 'ORDER BY "Fecha", "N° venta"',
+  vw_ResumenMensual: 'ORDER BY "Mes"',
+  vw_Kardex: 'ORDER BY "Fecha", "Documento", "Codigo"',
+  vw_AsientosContables: 'ORDER BY "Fecha", "Documento", ("Debe" = 0), "Código"',   // primero el debe, luego el haber
+};
+const TIPO_PG = { 20: 'entero', 21: 'entero', 23: 'entero', 700: 'numero', 701: 'numero', 1700: 'numero', 1082: 'fecha', 1114: 'fechahora', 1184: 'fechahora' };
+const horaSV = d => new Date(d.getTime() - 6 * 3600 * 1000).toISOString().slice(0, 19);   // El Salvador: UTC−6 todo el año
+app.get('/api/excel/:vista', ok(async (req, res) => {
+  if ((req.query.llave || req.get('x-admin-pin')) !== PIN()) {
+    return res.status(401).json({ error: 'Llave incorrecta. En Excel elige «API web» y escribe el PIN del panel.' });
+  }
+  const vista = req.params.vista;
+  if (!Object.prototype.hasOwnProperty.call(VISTAS_EXCEL, vista)) return res.status(404).json({ error: 'Esa vista no existe.' });
+  const r = await consulta(`SELECT * FROM "${vista}" ${VISTAS_EXCEL[vista]}`);
+  const tipos = r.fields.map(f => [f.name, TIPO_PG[f.dataTypeID] || 'texto']);
+  const filas = r.rows.map(fila => r.fields.map((f, i) => {
+    const v = fila[f.name];
+    if (v === null || v === undefined) return null;
+    if (tipos[i][1] === 'fecha') return String(v).slice(0, 10);
+    if (f.dataTypeID === 1114 && v instanceof Date) {       // timestamp sin zona: la base lo guarda en UTC
+      return horaSV(new Date(Date.UTC(v.getFullYear(), v.getMonth(), v.getDate(), v.getHours(), v.getMinutes(), v.getSeconds())));
+    }
+    if (tipos[i][1] === 'fechahora') return horaSV(v instanceof Date ? v : new Date(v));
+    return v;
+  }));
+  res.set('Cache-Control', 'no-store');
+  res.json({ vista, columnas: r.fields.map(f => f.name), tipos, filas, leido: horaSV(new Date()) });
 }));
 
 // ---------- Guía de exposición: Excel contable + base de datos ----------

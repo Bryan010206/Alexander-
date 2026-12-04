@@ -12,7 +12,9 @@ const TABLAS = ['Parametros', 'Proveedores', 'Clientes', 'Vehiculos', 'Compras',
 const IDENTIDAD = { Proveedores: 'ProveedorId', Clientes: 'ClienteId', Vehiculos: 'VehiculoId', Compras: 'CompraId', CompraDetalle: 'CompraDetalleId', Ventas: 'VentaId' };
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-const preguntar = t => new Promise(r => rl.question(t, a => r(a.trim())));
+let rlCerrado = false;
+rl.on('close', () => { rlCerrado = true; });
+const preguntar = t => (rlCerrado ? Promise.resolve('') : new Promise(r => rl.question(t, a => r(a.trim()))));
 const sinZ = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(v) ? v.slice(0, -1) : v);
 
 async function main() {
@@ -24,7 +26,6 @@ async function main() {
   console.log('Pega la cadena de conexión de tu base de Vercel.');
   console.log('(Vercel → Storage → tu base → pestaña .env.local → valor de DATABASE_URL; empieza con postgresql://)\n');
   let url = await preguntar('DATABASE_URL: ');
-  rl.close();
   url = url.replace(/^DATABASE_URL\s*=\s*/i, '').replace(/^["']|["']$/g, '');
   if (!/^postgres(ql)?:\/\//i.test(url)) throw new Error('Esa cadena no empieza con postgresql:// — cópiala otra vez.');
 
@@ -52,6 +53,19 @@ async function main() {
   // ---------- crear la estructura ----------
   const pg = new Client({ connectionString: url, connectionTimeoutMillis: 20000 });
   await pg.connect();
+
+  // ---------- candado: no borrar lo que ya se registró en la página ----------
+  const yaHay = (await pg.query(`SELECT to_regclass('public."Vehiculos"') AS t`)).rows[0].t;
+  if (yaHay) {
+    const c = (await pg.query(`SELECT (SELECT COUNT(*) FROM "Vehiculos")::int AS v, (SELECT COUNT(*) FROM "Compras")::int AS c,
+                                      (SELECT COUNT(*) FROM "Ventas")::int AS s`)).rows[0];
+    console.log(`\n  ¡OJO! La base en línea YA tiene datos: ${c.v} vehículos, ${c.c} compras y ${c.s} ventas.`);
+    console.log('  Si sigues, se BORRA todo lo que hay en línea (lo registrado en la página) y se reemplaza con lo de tu PC.');
+    console.log('  La página ya se actualiza sola desde Vercel: normalmente NO necesitas esto.\n');
+    const r = await preguntar('  Para seguir escribe BORRAR (o solo Enter para cancelar): ');
+    if (r !== 'BORRAR') { console.log('\nCancelado. No se tocó nada en línea.'); await pg.end(); rl.close(); process.exit(0); }
+  }
+  rl.close();
   console.log('[2/5] Creando tablas, vistas y funciones en Vercel…');
   await pg.query(fs.readFileSync(path.join(RAIZ, 'database', 'postgres.sql'), 'utf8'));
 

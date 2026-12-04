@@ -17,7 +17,7 @@
     <form id="form-login">
       <img src="/img/logo.png" alt="Autolote Royal">
       <h1>Panel administrativo</h1>
-      <p>Compras, ventas e inventario conectados a SQL Server.</p>
+      <p>Compras, ventas e inventario conectados a la base de datos en línea.</p>
       <input id="pin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN de administrador" autocomplete="current-password" required>
       <button class="btn btn-azul" type="submit">Entrar</button>
       <p class="error" id="login-error" role="alert"></p>
@@ -146,7 +146,7 @@
           </div>
           <div class="tarjeta descarga">
             <h2>Excel conectado</h2>
-            <p class="sub">El archivo que se actualiza solo cada minuto con Power Query. Solo se actualiza en una computadora que tenga la base de datos <code>AutoloteRoyal</code> instalada.</p>
+            <p class="sub">Se actualiza solo cada minuto desde la base en línea, en cualquier computadora con internet. La primera vez Excel pide acceso: elige <b>API web</b> y escribe el PIN de este panel.</p>
             <button class="btn btn-borde" data-excel="conectado">Descargar Excel conectado</button>
           </div>
           <div class="tarjeta descarga">

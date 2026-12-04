@@ -16,7 +16,13 @@ Cada vez que se sube un cambio a la rama `main`, Vercel vuelve a publicar solo.
 | `DATABASE_URL` | La pone Vercel sola al conectar la base (Storage) |
 | `ADMIN_PIN` | El PIN del panel administrativo (no dejes `royal2026` en internet) |
 
-**Pasar tus datos a la base de Vercel:** doble clic a **`subir-a-vercel.bat`** y pega la `DATABASE_URL` (Vercel → Storage → tu base → *.env.local*). Crea tablas, vistas y funciones (`database/postgres.sql`), copia todos los datos y fotos de tu SQL Server local y deja tu PC usando la misma base que la página en internet.
+### Todo se actualiza solo desde Vercel
+La base en línea es la **única fuente de datos**. Lo que se registra en el panel (`/admin`) queda guardado ahí para siempre y aparece al instante en:
+- el catálogo, el panel y la pestaña *Datos en vivo* de la guía;
+- **Descargar Excel → Datos de ahora** (indicadores, inventario, compras, ventas, kardex y asientos contables automáticos);
+- **`AutoloteRoyal_Conectado.xlsx`**: lee la base en línea cada minuto con Power Query (`/api/excel/<vista>`), en cualquier computadora con internet. La primera vez Excel pide acceso: elige **API web** y escribe el PIN del panel (Excel lo guarda en esa PC, no en el archivo).
+
+> `subir-a-vercel.bat` **reemplaza** la base en línea con la de SQL Server de tu PC. Ya no hace falta; si la base en línea tiene datos, pide escribir `BORRAR` antes de tocar nada.
 
 Base nueva sin datos de la PC: ejecuta `database/postgres.sql` y luego `database/postgres-datos.sql` (datos del ejercicio 2026-2027).
 
@@ -33,7 +39,7 @@ Base nueva sin datos de la PC: ejecuta `database/postgres.sql` y luego `database
    - Catálogo: http://localhost:3000
    - Panel: http://localhost:3000/admin · PIN `royal2026` (se cambia agregando `"pin"` en `config.json`)
    - Guía de exposición: http://localhost:3000/guia (lee el Excel contable y la base de datos)
-4. Abre **`AutoloteRoyal_Conectado.xlsx`**. Si tu servidor no es `(localdb)\MSSQLLocalDB`, cámbialo en *Datos → Obtener datos → Configuración del origen de datos*.
+4. Abre **`AutoloteRoyal_Conectado.xlsx`** (o descárgalo del panel). Se conecta a la base en línea de Vercel; la primera vez elige **API web** y escribe el PIN del panel.
 
 ## Estructura
 | Carpeta / archivo | Qué es |
@@ -46,7 +52,7 @@ Base nueva sin datos de la PC: ejecuta `database/postgres.sql` y luego `database
 | `contabilidad.js`, `lib/` | Lectura del Excel contable para la guía |
 | `excel-export.js` | Excel con los datos de ahora (botón *Descargar Excel* del panel) |
 | `database/postgres.sql`, `database/postgres-datos.sql` | La base en PostgreSQL (Vercel): tablas, vistas, funciones y datos |
-| `vercel.json`, `scripts/subir-a-vercel.js` | Publicación en Vercel y paso de los datos de SQL Server a PostgreSQL |
+| `vercel.json`, `scripts/subir-a-vercel.js` | Publicación en Vercel y paso (único) de los datos de SQL Server a PostgreSQL, con candado |
 | `db-sqlserver.js` | Conexión a la base anterior (SQL Server local), solo para instalar o migrar |
 | `sql-puente.ps1` | Conexión a SQL Server desde Windows sin archivos .node |
 | `public/guia/` | Guía de exposición conectada al Excel y a la base de datos |
@@ -59,4 +65,4 @@ Base nueva sin datos de la PC: ejecuta `database/postgres.sql` y luego `database
 ## Vistas para Excel
 `vw_Inventario`, `vw_Compras`, `vw_Ventas`, `vw_ResumenMensual`, `vw_Kardex`, `vw_AsientosContables`, `vw_Indicadores`.
 
-> Las fotos de los vehículos son imágenes de referencia generadas con IA (Canva), no fotos de unidades reales.
+> Las fotos de los vehículos son imágenes de referencia, no fotos de unidades reales: las del D-Max y el Montero se generaron con IA (Canva); las del Yaris y la Sportage son de Wikimedia Commons, de dominio público (CC0).

@@ -1,7 +1,7 @@
 // Autolote Royal · conexión a la base de datos PostgreSQL (Vercel / Neon)
 // La misma base la usan la página en Vercel y tu PC.
 //   Vercel: toma la cadena de la variable DATABASE_URL (la pone Vercel al conectar la base)
-//   Tu PC:  la toma de config.json → "postgres" (la guarda subir-a-vercel.bat)
+//   Tu PC:  la toma de config.json → "postgres" (opcional: la página ya vive en Vercel)
 const fs = require('fs');
 const path = require('path');
 
@@ -11,7 +11,7 @@ let pg = null;
 function cargarPg() {
   if (pg) return pg;
   try { pg = require('pg'); }
-  catch { const e = new Error('Falta instalar la librería pg. Ejecuta subir-a-vercel.bat (o npm install).'); e.number = 50091; throw e; }
+  catch { const e = new Error('Falta instalar la librería pg: en la carpeta del proyecto ejecuta npm install.'); e.number = 50091; throw e; }
   const { types } = pg;
   // Que los números lleguen como números y las fechas igual que antes (YYYY-MM-DDT00:00:00.000Z)
   types.setTypeParser(1700, v => (v === null ? null : parseFloat(v)));   // numeric
@@ -39,7 +39,7 @@ function cadena() {
     const cfg = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
     if (cfg.postgres) return cfg.postgres;
   } catch {}
-  const e = new Error('Falta la conexión a la base de datos. En Vercel conecta la base en Storage y vuelve a publicar; en tu PC ejecuta subir-a-vercel.bat.');
+  const e = new Error('Falta la conexión a la base de datos. En Vercel conecta la base en Storage y vuelve a publicar; en tu PC pon la cadena de la base en config.json → "postgres". La página ya funciona sola en https://alexander-psi-eight.vercel.app');
   e.number = 50090;
   throw e;
 }
@@ -55,7 +55,7 @@ function getPool() {
 }
 
 // Si la base está vacía (recién creada en Vercel), crea tablas, vistas y funciones y carga los datos del
-// ejercicio. Después subir-a-vercel.bat la reemplaza con los datos reales de tu PC.
+// ejercicio. Si ya tiene datos, no se toca nunca.
 let preparando = null;
 function prepararBase() {
   if (!preparando) preparando = (async () => {
@@ -77,17 +77,21 @@ function prepararBase() {
 }
 
 // Consulta con parámetros $1, $2… → devuelve las filas
-async function q(text, params = [], reintento = true) {
+// Devuelve el resultado completo (filas + columnas con su tipo); q() devuelve solo las filas
+async function consulta(text, params = [], reintento = true) {
   try {
-    return (await getPool().query(text, params)).rows;
+    return await getPool().query(text, params);
   } catch (e) {
     if (e.code === '42P01' && reintento) {                       // "la tabla no existe" → preparar la base y repetir
       await prepararBase();
-      return q(text, params, false);
+      return consulta(text, params, false);
     }
     if (e.code === 'P0001') e.number = 50000;   // RAISE EXCEPTION de las funciones = error del usuario (400)
     throw e;
   }
+}
+async function q(text, params = []) {
+  return (await consulta(text, params)).rows;
 }
 
 async function resetPool() {
@@ -95,4 +99,4 @@ async function resetPool() {
   if (p) try { await p.end(); } catch {}
 }
 
-module.exports = { q, getPool, resetPool, variableBase, CONFIG_FILE };
+module.exports = { q, consulta, getPool, resetPool, variableBase, CONFIG_FILE };
