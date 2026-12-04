@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/estilos.css?v=4">
+  <link rel="stylesheet" href="/css/estilos.css?v=5">
 </head>
 <body data-codigo="{{codigo}}">
   <header class="encabezado">
@@ -41,10 +41,16 @@
     <p class="migas"><a href="/#inventario">← Inventario</a> / <span id="miga">{{codigo}}</span></p>
 
     <div class="ficha" id="ficha">
-      <div>
+      <!-- Tarjeta 1: el vehículo (se desplaza sola) -->
+      <section class="panel panel-auto" aria-label="Vehículo">
         <div class="galeria">
           <div class="principal-foto" id="foto-grande"><span class="vacio" style="border:0;background:none">Cargando…</span></div>
           <div class="miniaturas" id="miniaturas"></div>
+        </div>
+
+        <div class="ficha-datos" id="datos" aria-live="polite">
+          <span class="codigo">{{codigo}}</span>
+          <h1 id="titulo">Cargando…</h1>
         </div>
 
         <section class="bloque" id="b-descripcion" hidden>
@@ -68,27 +74,33 @@
           </div>
           <p class="nota-calc" id="q-nota"></p>
         </section>
+      </section>
 
-        <section class="bloque" id="b-cita" hidden>
-          <h2>Agenda una prueba de manejo</h2>
-          <p>Déjanos tus datos y te llamamos para confirmar el día.</p>
-          <form class="ficha-form" id="form-ficha" novalidate>
-            <label>Nombre<input name="nombre" autocomplete="name" required maxlength="80"></label>
-            <label>Teléfono<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="7000-0000" required maxlength="15"></label>
-            <label>Día<input name="fecha" type="date"></label>
-            <label>Hora<select name="hora"><option value="">Cualquiera</option><option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option></select></label>
-            <label class="todo">Comentario (opcional)<textarea name="mensaje" maxlength="400" placeholder="Por ejemplo: quiero saber si aceptan mi carro como parte de pago"></textarea></label>
-            <label class="trampa" aria-hidden="true">Sitio<input name="sitio" tabindex="-1" autocomplete="off"></label>
-            <button class="btn btn-azul" type="submit">Pedir prueba de manejo</button>
-            <p class="cita-estado todo" role="status" aria-live="polite"></p>
-          </form>
-        </section>
-      </div>
-
-      <aside class="ficha-datos" id="datos" aria-live="polite">
-        <span class="codigo">{{codigo}}</span>
-        <h1 id="titulo">Cargando…</h1>
-      </aside>
+      <!-- Tarjeta 2: prueba de manejo (se desplaza sola) -->
+      <section class="panel panel-cita" id="b-cita" aria-labelledby="t-cita">
+        <p class="sobretitulo">Prueba de manejo</p>
+        <h2 id="t-cita">Agenda tu prueba de manejo</h2>
+        <p class="intro-cita" id="intro-cita">Déjanos tus datos y te llamamos para confirmar el día. Es gratis y sin compromiso.</p>
+        <form class="ficha-form" id="form-ficha" novalidate>
+          <label class="todo">Nombre<input name="nombre" autocomplete="name" required maxlength="80"></label>
+          <label class="todo">Teléfono<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="7000-0000" required maxlength="15"></label>
+          <label>Día<input name="fecha" type="date"></label>
+          <label>Hora<select name="hora"><option value="">Cualquiera</option><option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option></select></label>
+          <label class="todo">Comentario (opcional)<textarea name="mensaje" maxlength="400" placeholder="Por ejemplo: quiero saber si aceptan mi carro como parte de pago"></textarea></label>
+          <label class="trampa" aria-hidden="true">Sitio<input name="sitio" tabindex="-1" autocomplete="off"></label>
+          <button class="btn btn-azul todo" type="submit">Pedir prueba de manejo</button>
+          <p class="cita-estado todo" role="status" aria-live="polite"></p>
+        </form>
+        <div class="pasos-cita">
+          <h3>¿Cómo funciona?</h3>
+          <ol>
+            <li><b>Nos dejas tus datos</b> y el día que te queda mejor.</li>
+            <li><b>Te llamamos</b> para confirmar la hora.</li>
+            <li><b>Vienes al autolote</b> en San Miguel y lo manejas con un asesor.</li>
+          </ol>
+          <p>¿Prefieres escribir? <a id="wa-cita" href="https://wa.me/50375017840" target="_blank" rel="noopener">WhatsApp 7501-7840</a></p>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -100,6 +112,6 @@
   </footer>
 
   <script src="/js/autos.js?v=4"></script>
-  <script src="/js/ficha.js?v=1"></script>
+  <script src="/js/ficha.js?v=2"></script>
 </body>
 </html>

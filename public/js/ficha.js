@@ -30,6 +30,7 @@ function pintar() {
   const wa = waLink(`Hola, me interesa el ${nombre} (${a.Codigo}) que vi en la página: ${enlace}`);
   $('#miga').textContent = `${a.Marca} ${a.Modelo} · ${a.Codigo}`;
   $('#wa-encabezado').href = wa;
+  $('#wa-cita').href = wa;
 
   // fotos
   const fotos = [a.Foto, ...(a.Galeria || [])].filter(Boolean);
@@ -54,7 +55,7 @@ function pintar() {
     ${vendido ? '<p class="vendido">Este vehículo ya fue vendido. Escríbenos y te avisamos cuando entre uno parecido.</p>' : ''}
     <div class="acciones" style="margin-top:14px">
       <a class="btn btn-azul" href="${wa}" target="_blank" rel="noopener">${vendido ? 'Preguntar por uno parecido' : 'Me interesa · WhatsApp'}</a>
-      ${vendido ? '<a class="btn btn-borde" href="/#inventario">Ver vehículos disponibles</a>' : '<a class="btn btn-borde" href="#b-cita">Agendar prueba de manejo</a>'}
+      ${vendido ? '<a class="btn btn-borde" href="/#inventario">Ver vehículos disponibles</a>' : '<a class="btn btn-borde" href="#b-cita" id="ir-cita">Agendar prueba de manejo</a>'}
       <a class="btn btn-plata" href="tel:+${WHATSAPP}">Llamar al ${TELEFONO}</a>
     </div>
     <div class="tabla-specs">
@@ -66,9 +67,16 @@ function pintar() {
       <div><small>Revisión</small><b>Taller propio</b></div>
     </div>`;
 
+  const ir = $('#ir-cita');
+  if (ir) ir.addEventListener('click', e => { e.preventDefault(); $('#b-cita').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => form.nombre.focus({ preventScroll: true }), 350); });
   if (a.Descripcion) { $('#descripcion').textContent = a.Descripcion; $('#b-descripcion').hidden = false; }
   $('#b-cuota').hidden = vendido;
-  $('#b-cita').hidden = vendido;
+  if (vendido) {
+    $('#t-cita').textContent = 'Este vehículo ya se vendió';
+    $('#intro-cita').textContent = 'Escríbenos y te avisamos cuando entre uno parecido, o mira los que tenemos disponibles.';
+    $('#form-ficha').hidden = true;
+    $('#intro-cita').insertAdjacentHTML('afterend', `<div class="acciones" style="display:grid;gap:10px;margin-top:16px"><a class="btn btn-azul" href="${wa}" target="_blank" rel="noopener">Preguntar por WhatsApp</a><a class="btn btn-borde" href="/#inventario">Ver vehículos disponibles</a></div>`);
+  }
   calcular();
 }
 
