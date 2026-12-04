@@ -260,3 +260,5 @@ button, input, select, textarea { font: inherit; }
 .mapa iframe { display: block; width: 100%; height: 240px; border: 0; }
 .mapa a { display: block; padding: 12px 22px; font-weight: 700; color: var(--azul); font-size: 15px; }
 @media (max-width: 980px) { .filtros .buscar { justify-content: stretch; } .filtros .buscar > * { flex: 1 1 160px; } }
+/* en computadora el formulario ya está a la par: el botón "Agendar" solo se muestra en celular y tablet */
+@media (min-width: 981px) { #ir-cita { display: none; } }
