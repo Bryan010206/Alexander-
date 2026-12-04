@@ -54,11 +54,11 @@ function getPool() {
   return pool;
 }
 
-// Si la base está vacía (recién creada en Vercel), crea tablas, vistas y funciones y carga los datos del
-// ejercicio. Si ya tiene datos, no se toca nunca.
-let preparando = null;
+// Antes de la primera consulta: si la base está vacía (recién creada en Vercel) crea tablas, vistas y funciones
+// y carga los datos del ejercicio; después aplica database/migraciones.sql (tablas nuevas, nunca borra datos).
+let esquemaListo = null;
 function prepararBase() {
-  if (!preparando) preparando = (async () => {
+  if (!esquemaListo) esquemaListo = (async () => {
     const c = await getPool().connect();
     try {
       await c.query('SELECT pg_advisory_lock(20262027)');          // una sola vez aunque lleguen varias visitas juntas
@@ -68,24 +68,21 @@ function prepararBase() {
         await c.query(fs.readFileSync(path.join(__dirname, 'database', 'postgres-datos.sql'), 'utf8'));
         console.log('[BD] Base nueva: se crearon las tablas y se cargaron los datos del ejercicio.');
       }
+      await c.query(fs.readFileSync(path.join(__dirname, 'database', 'migraciones.sql'), 'utf8'));
     } finally {
       await c.query('SELECT pg_advisory_unlock(20262027)').catch(() => {});
       c.release();
     }
-  })().finally(() => { preparando = null; });
-  return preparando;
+  })().catch(e => { esquemaListo = null; throw e; });
+  return esquemaListo;
 }
 
-// Consulta con parámetros $1, $2… → devuelve las filas
 // Devuelve el resultado completo (filas + columnas con su tipo); q() devuelve solo las filas
-async function consulta(text, params = [], reintento = true) {
+async function consulta(text, params = []) {
+  await prepararBase();
   try {
     return await getPool().query(text, params);
   } catch (e) {
-    if (e.code === '42P01' && reintento) {                       // "la tabla no existe" → preparar la base y repetir
-      await prepararBase();
-      return consulta(text, params, false);
-    }
     if (e.code === 'P0001') e.number = 50000;   // RAISE EXCEPTION de las funciones = error del usuario (400)
     throw e;
   }
@@ -94,9 +91,25 @@ async function q(text, params = []) {
   return (await consulta(text, params)).rows;
 }
 
+// Varias consultas que se guardan todas o ninguna
+async function transaccion(fn) {
+  await prepararBase();
+  const c = await getPool().connect();
+  try {
+    await c.query('BEGIN');
+    const r = await fn((text, params = []) => c.query(text, params).then(x => x.rows));
+    await c.query('COMMIT');
+    return r;
+  } catch (e) {
+    await c.query('ROLLBACK').catch(() => {});
+    if (e.code === 'P0001') e.number = 50000;
+    throw e;
+  } finally { c.release(); }
+}
+
 async function resetPool() {
   const p = pool; pool = null;
   if (p) try { await p.end(); } catch {}
 }
 
-module.exports = { q, consulta, getPool, resetPool, variableBase, CONFIG_FILE };
+module.exports = { q, consulta, transaccion, getPool, resetPool, variableBase, CONFIG_FILE };

@@ -1,25 +1,28 @@
-// Panel administrativo: compras, ventas e inventario contra SQL Server
+// Panel administrativo: compras, ventas, inventario, interesados y usuarios (base en línea)
 const IVA = 0.13, MARGEN = 0.25;
-let PIN = sessionStorage.getItem('pin') || '';
+let sesion = JSON.parse(sessionStorage.getItem('sesion') || 'null');
 let vehiculos = [], ultimoNuevo = null;
 const $ = s => document.querySelector(s);
 const fecha = d => d ? new Date(d).toLocaleDateString('es-SV', { timeZone: 'UTC' }) : '';
+const fechaHora = d => d ? new Date(d).toLocaleString('es-SV', { dateStyle: 'short', timeStyle: 'short' }) : '';
 const hoy = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const esAdmin = () => sesion && sesion.rol === 'admin';
 
 async function api(url, opciones = {}) {
-  const r = await fetch(url, { ...opciones, headers: { 'Content-Type': 'application/json', 'x-admin-pin': PIN, ...(opciones.headers || {}) } });
+  const r = await fetch(url, { ...opciones, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sesion ? sesion.token : ''), ...(opciones.headers || {}) } });
   const data = await r.json().catch(() => ({}));
-  if (r.status === 401) { salir(); throw new Error('PIN incorrecto'); }
+  if (r.status === 401) { salir(); throw new Error(data.error || 'Tu sesión terminó. Vuelve a entrar.'); }
   if (!r.ok) throw new Error(data.error || 'Error del servidor');
   return data;
 }
 function aviso(titulo, texto, mal = false) {
   const a = $('#aviso');
-  a.innerHTML = `<b>${titulo}</b>${texto}`;
+  a.innerHTML = `<b>${esc(titulo)}</b>${texto}`;
   a.className = 'aviso ver' + (mal ? ' mal' : '');
-  clearTimeout(a._t); a._t = setTimeout(() => a.className = 'aviso', 5000);
+  clearTimeout(a._t); a._t = setTimeout(() => a.className = 'aviso', mal ? 7000 : 6000);
 }
+const avisoError = (titulo, err) => aviso(titulo, esc(err.message), true);
 
 // ---------- fotos ----------
 function leerFoto(file, max = 1600) {   // reduce la foto para que no pese tanto
@@ -45,38 +48,60 @@ $('#foto-input').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f || !fotoPara) return;
   try { await subirFoto(fotoPara.id, f); ultimoNuevo = fotoPara.codigo; aviso('Foto guardada', `${fotoPara.codigo} ya muestra su foto en el catálogo.`); cargarInventario(); }
-  catch (err) { aviso('No se subió la foto', err.message, true); }
-});
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-foto]');
-  if (!b) return;
-  fotoPara = { id: b.dataset.foto, codigo: b.dataset.codigo };
-  $('#foto-input').click();
+  catch (err) { avisoError('No se subió la foto', err); }
 });
 
-// ---------- ingreso ----------
+// ---------- ingreso y sesión ----------
 $('#form-login').addEventListener('submit', async e => {
   e.preventDefault();
-  const pin = $('#pin').value;
-  const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) });
-  if (!r.ok) { $('#login-error').textContent = 'PIN incorrecto.'; return; }
-  PIN = pin; sessionStorage.setItem('pin', pin); entrar();
+  const boton = e.target.querySelector('button');
+  boton.disabled = true; $('#login-error').textContent = '';
+  try {
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usuario: $('#usuario').value, clave: $('#clave').value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'No se pudo entrar.');
+    sesion = j; sessionStorage.setItem('sesion', JSON.stringify(j)); $('#clave').value = '';
+    entrar();
+  } catch (err) { $('#login-error').textContent = err.message; }
+  finally { boton.disabled = false; }
 });
-function salir() { sessionStorage.removeItem('pin'); $('#app').hidden = true; $('#login').hidden = false; }
-function entrar() { $('#login').hidden = true; $('#app').hidden = false; iniciar(); }
+function salir() { sessionStorage.removeItem('sesion'); sessionStorage.removeItem('pin'); sesion = null; $('#app').hidden = true; $('#login').hidden = false; }
+$('#btn-salir').addEventListener('click', salir);
+function entrar() {
+  $('#login').hidden = true; $('#app').hidden = false;
+  $('#quien').innerHTML = `${esc(sesion.nombre)}<small>Usuario ${esc(sesion.usuario)} · ${esAdmin() ? 'administrador' : 'vendedor'}</small>`;
+  document.querySelectorAll('[data-rol="admin"]').forEach(el => { el.hidden = !esAdmin(); });
+  iniciar();
+}
 
 // ---------- navegación ----------
-document.querySelectorAll('.lateral button').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.vista)));
+document.querySelectorAll('.lateral button[data-vista]').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.vista)));
 function mostrar(v) {
-  document.querySelectorAll('.lateral button').forEach(b => b.setAttribute('aria-current', b.dataset.vista === v));
+  document.querySelectorAll('.lateral button[data-vista]').forEach(b => b.setAttribute('aria-current', b.dataset.vista === v));
   document.querySelectorAll('.vista').forEach(s => s.classList.toggle('activa', s.id === 'v-' + v));
-  Promise.resolve(({ resumen: cargarResumen, inventario: cargarInventario, compras: cargarCompras, ventas: cargarVentas, venta: prepararVenta }[v] || (() => {}))())
-    .catch(err => aviso('No se pudieron cargar los datos', err.message + ' Intenta de nuevo.', true));
+  Promise.resolve(({ resumen: cargarResumen, inventario: cargarInventario, compras: cargarCompras, ventas: cargarVentas, venta: prepararVenta,
+    interesados: cargarInteresados, usuarios: cargarUsuarios }[v] || (() => {}))())
+    .catch(err => aviso('No se pudieron cargar los datos', esc(err.message) + ' Intenta de nuevo.', true));
 }
 
 // ---------- resumen ----------
+function barrasMes(sel, meses, series, max) {
+  $(sel).innerHTML = meses.map(m => {
+    const [y, mo] = m.Mes.split('-');
+    return `<div class="mes" title="${series.map(s => `${s.t}: ${dinero(s.v(m))}`).join(' · ')}">
+      <div class="barras">${series.map(s => `<i class="${s.c}${s.v(m) < 0 ? ' neg' : ''}" style="height:${Math.abs(s.v(m)) / max * 100}%"></i>`).join('')}</div>
+      <span>${MESES[+mo - 1]} ${y.slice(2)}</span></div>`;
+  }).join('');
+}
+function barrasH(sel, filas, etiqueta, valor, texto) {
+  const max = Math.max(1, ...filas.map(valor));
+  $(sel).innerHTML = filas.length ? filas.map(f => `<div class="hbarra"><b title="${esc(etiqueta(f))}">${esc(etiqueta(f))}</b>
+    <div class="pista"><i style="width:${valor(f) / max * 100}%"></i></div><span>${texto(f)}</span></div>`).join('')
+    : '<p class="sub">Todavía no hay ventas.</p>';
+}
 async function cargarResumen() {
-  const { indicadores: k, meses } = await api('/api/admin/resumen');
+  const { indicadores: k, meses, porTipo, topModelos, interesadosNuevos } = await api('/api/admin/resumen');
   $('#r-disp').textContent = k['Vehículos disponibles'];
   $('#r-valor').textContent = 'Inventario al costo: ' + dineroCorto(k['Valor del inventario']);
   $('#r-vend').textContent = k['Vehículos vendidos'];
@@ -84,44 +109,206 @@ async function cargarResumen() {
   $('#r-util').textContent = dineroCorto(k['Utilidad bruta acumulada']);
   $('#r-margen').textContent = k['Ventas acumuladas'] ? `Margen ${(k['Utilidad bruta acumulada'] / k['Ventas acumuladas'] * 100).toFixed(1)}% sobre ventas` : '';
   $('#actualizado').textContent = 'Actualizado: ' + new Date().toLocaleTimeString('es-SV');
+  globo(interesadosNuevos);
   const ult = meses.slice(-12);
-  const max = Math.max(1, ...ult.map(m => m['Ventas (sin IVA)']));
-  $('#grafica').innerHTML = ult.map(m => {
-    const [y, mo] = m.Mes.split('-');
-    return `<div class="mes" title="${m.Mes}: ventas ${dinero(m['Ventas (sin IVA)'])}, costo ${dinero(m['Costo de ventas'])}">
-      <div class="barras"><i class="v" style="height:${m['Ventas (sin IVA)'] / max * 100}%"></i><i class="c" style="height:${m['Costo de ventas'] / max * 100}%"></i></div>
-      <span>${MESES[+mo - 1]} ${y.slice(2)}</span></div>`;
-  }).join('');
+  barrasMes('#grafica', ult, [{ t: 'Ventas', c: 'v', v: m => m['Ventas (sin IVA)'] }, { t: 'Costo', c: 'c', v: m => m['Costo de ventas'] }],
+    Math.max(1, ...ult.map(m => m['Ventas (sin IVA)'])));
+  barrasMes('#grafica-util', ult, [{ t: 'Utilidad', c: 'u', v: m => m['Utilidad bruta'] }],
+    Math.max(1, ...ult.map(m => Math.abs(m['Utilidad bruta']))));
+  barrasH('#por-tipo', porTipo, f => f.Tipo, f => f.Unidades, f => `${f.Unidades} · ${dineroCorto(f.Utilidad)} de utilidad`);
+  barrasH('#top-modelos', topModelos, f => f.Modelo, f => f.Unidades, f => `${f.Unidades} vendido${f.Unidades === 1 ? '' : 's'}`);
 }
+function globo(n) { const g = $('#globo-interesados'); g.textContent = n; g.hidden = !n; }
 
 // ---------- tablas ----------
-function tabla(sel, filas, columnas) {
+function tabla(sel, filas, columnas, vacio = 'No hay registros.') {
   $(sel).innerHTML = `<thead><tr>${columnas.map(c => `<th class="${c.num ? 'num' : ''}">${c.t}</th>`).join('')}</tr></thead>
-  <tbody>${filas.map(f => `<tr class="${ultimoNuevo && Object.values(f).includes(ultimoNuevo) ? 'nuevo' : ''}">${columnas.map(c => `<td class="${c.num ? 'num' : ''}">${c.f ? c.f(f) : (f[c.k] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  <tbody>${filas.length ? filas.map(f => `<tr class="${ultimoNuevo && Object.values(f).includes(ultimoNuevo) ? 'nuevo' : ''}">${columnas.map(c =>
+    `<td class="${c.num ? 'num' : ''} ${c.cl || ''}">${c.f ? c.f(f) : esc(f[c.k] ?? '')}</td>`).join('')}</tr>`).join('')
+    : `<tr><td colspan="${columnas.length}" style="text-align:center;color:var(--texto-suave);padding:28px">${vacio}</td></tr>`}</tbody>`;
 }
+let inventario = [];
 async function cargarInventario() {
-  const todos = await api('/api/admin/vehiculos');
+  inventario = await api('/api/admin/vehiculos');
   const est = $('#f-estado').value;
-  tabla('#t-inventario', todos.filter(v => est === 'todos' || v.Estado === est), [
-    { t: 'Foto', f: v => `<div style="display:flex;gap:10px;align-items:center"><div class="miniatura">${v.Foto ? `<img src="${v.Foto}" alt="">` : autoSVG(v.Tipo, v.Color)}</div><button class="btn-mini" type="button" data-foto="${v.VehiculoId}" data-codigo="${v.Codigo}">${v.Foto ? 'Cambiar' : 'Subir foto'}</button></div>` },
-    { t: 'Código', k: 'Codigo' }, { t: 'Vehículo', f: v => `${v.Marca} ${v.Modelo}` }, { t: 'Año', k: 'Anio' }, { t: 'Tipo', k: 'Tipo' },
-    { t: 'Color', k: 'Color' }, { t: 'Km', num: 1, f: v => Number(v.Kilometraje).toLocaleString('en-US') },
+  tabla('#t-inventario', inventario.filter(v => est === 'todos' || v.Estado === est), [
+    { t: 'Foto', f: v => `<div class="miniatura">${v.Foto ? `<img src="${v.Foto}" alt="">` : autoSVG(v.Tipo, v.Color)}</div>` },
+    { t: 'Código', k: 'Codigo' }, { t: 'Vehículo', f: v => `<b style="font-weight:600">${esc(v.Marca)} ${esc(v.Modelo)} ${v.Anio}</b><br><small>${esc(v.Tipo)} · ${esc(v.Color)}</small>` },
+    { t: 'Km', num: 1, f: v => Number(v.Kilometraje).toLocaleString('en-US') },
     { t: 'Costo', num: 1, f: v => dinero(v.Costo) }, { t: 'Precio venta', num: 1, f: v => dinero(v.PrecioVenta) },
-    { t: 'Estado', f: v => `<span class="estado ${v.Estado}">${v.Estado}</span>` }]);
+    { t: 'Estado', f: v => `<span class="estado ${v.Estado}">${v.Estado}</span>` },
+    { t: 'Acciones', f: v => `<div class="acciones-fila">
+        <a class="btn-mini" href="/auto/${v.Codigo}" target="_blank" rel="noopener">Ficha</a>
+        ${esAdmin() ? `<button class="btn-mini" type="button" data-foto="${v.VehiculoId}" data-codigo="${v.Codigo}">${v.Foto ? 'Foto' : 'Subir foto'}</button>
+        <button class="btn-mini" type="button" data-galeria="${v.VehiculoId}">Más fotos</button>
+        ${v.Estado === 'Disponible' ? `<button class="btn-mini" type="button" data-editar="${v.VehiculoId}">Editar</button>` : ''}` : ''}</div>` }]);
 }
 $('#f-estado').addEventListener('change', cargarInventario);
 async function cargarCompras() {
   tabla('#t-compras', await api('/api/admin/compras'), [
     { t: 'N° compra', k: 'N° compra' }, { t: 'Fecha', f: r => fecha(r.Fecha) }, { t: 'Proveedor', k: 'Proveedor' }, { t: 'Código', k: 'Codigo' },
     { t: 'Vehículo', k: 'Vehículo' }, { t: 'Costo', num: 1, f: r => dinero(r.Costo) }, { t: 'IVA', num: 1, f: r => dinero(r['IVA crédito fiscal']) },
-    { t: 'Total', num: 1, f: r => dinero(r['Total pagado']) }]);
+    { t: 'Total', num: 1, f: r => dinero(r['Total pagado']) }, { t: 'Registró', f: r => esc(r.RegistradoPor || '—') }]);
 }
 async function cargarVentas() {
-  tabla('#t-ventas', await api('/api/admin/ventas'), [
+  const [ventas, anuladas] = await Promise.all([api('/api/admin/ventas'), api('/api/admin/ventas-anuladas')]);
+  tabla('#t-ventas', ventas, [
     { t: 'N° venta', k: 'N° venta' }, { t: 'Fecha', f: r => fecha(r.Fecha) }, { t: 'Cliente', k: 'Cliente' }, { t: 'Código', k: 'Codigo' },
     { t: 'Vehículo', k: 'Vehículo' }, { t: 'Precio', num: 1, f: r => dinero(r['Precio (sin IVA)']) }, { t: 'IVA', num: 1, f: r => dinero(r['IVA débito fiscal']) },
-    { t: 'Costo', num: 1, f: r => dinero(r['Costo de venta']) }, { t: 'Utilidad', num: 1, f: r => dinero(r['Utilidad bruta']) }, { t: 'Pago', k: 'Forma de pago' }]);
+    { t: 'Utilidad', num: 1, f: r => dinero(r['Utilidad bruta']) }, { t: 'Pago', k: 'Forma de pago' }, { t: 'Registró', f: r => esc(r.RegistradoPor || '—') },
+    { t: 'Acciones', f: r => `<div class="acciones-fila">
+        <a class="btn-mini" href="/admin/comprobante.html?n=${encodeURIComponent(r['N° venta'])}" target="_blank" rel="noopener">Comprobante</a>
+        ${esAdmin() ? `<button class="btn-mini rojo" type="button" data-anular="${esc(r['N° venta'])}" data-desc="${esc(`${r['N° venta']} · ${r['Vehículo']} · ${r.Cliente}`)}">Anular</button>` : ''}</div>` }]);
+  $('#caja-anuladas').hidden = !anuladas.length;
+  tabla('#t-anuladas', anuladas, [
+    { t: 'N° venta', k: 'Numero' }, { t: 'Fecha', f: r => fecha(r.Fecha) }, { t: 'Cliente', k: 'Cliente' }, { t: 'Vehículo', f: r => `${esc(r.Codigo)} · ${esc(r.Vehiculo)}` },
+    { t: 'Precio', num: 1, f: r => dinero(r.Precio) }, { t: 'Motivo', k: 'Motivo', cl: 'mensaje' }, { t: 'Anuló', f: r => `${esc(r.AnuladaPor || '')}<br><small>${fechaHora(r.Anulada)}</small>` }]);
 }
+
+// ---------- editar vehículo ----------
+const dlgEditar = $('#dlg-editar'), fe = $('#form-editar');
+let editando = null;
+function abrirEditar(id) {
+  const v = inventario.find(x => x.VehiculoId == id);
+  if (!v) return;
+  editando = v;
+  $('#dlg-editar-t').textContent = `Editar ${v.Codigo} · ${v.Marca} ${v.Modelo}`;
+  Object.entries({ marca: v.Marca, modelo: v.Modelo, anio: v.Anio, tipo: v.Tipo, color: v.Color, kilometraje: v.Kilometraje, transmision: v.Transmision,
+    combustible: v.Combustible, costo: v.Costo, precioVenta: v.PrecioVenta, descripcion: v.Descripcion || '' }).forEach(([k, val]) => { fe[k].value = val; });
+  dlgEditar.showModal();
+}
+fe.addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const r = await api(`/api/admin/vehiculos/${editando.VehiculoId}`, { method: 'PUT', body: JSON.stringify(Object.fromEntries(new FormData(fe))) });
+    dlgEditar.close(); ultimoNuevo = r.Codigo;
+    aviso('Cambios guardados', `${esc(r.Codigo)} ya se ve así en el catálogo y en Excel.`);
+    cargarInventario();
+  } catch (err) { avisoError('No se guardaron los cambios', err); }
+});
+
+// ---------- fotos extra ----------
+const dlgGaleria = $('#dlg-galeria');
+let galeriaDe = null;
+async function abrirGaleria(id) {
+  galeriaDe = inventario.find(x => x.VehiculoId == id);
+  $('#dlg-galeria-t').textContent = `Fotos extra · ${galeriaDe.Codigo} ${galeriaDe.Marca} ${galeriaDe.Modelo}`;
+  dlgGaleria.showModal();
+  await pintarGaleria();
+}
+async function pintarGaleria() {
+  const fotos = await api(`/api/admin/vehiculos/${galeriaDe.VehiculoId}/galeria`);
+  $('#galeria-admin').innerHTML = fotos.length
+    ? fotos.map(f => `<figure><img src="/api/galeria/${f.FotoId}" alt=""><button type="button" data-quitar="${f.FotoId}">Quitar</button></figure>`).join('')
+    : '<p class="vacio-g">Todavía no tiene fotos extra.</p>';
+}
+$('#galeria-input').addEventListener('change', async e => {
+  const archivos = [...e.target.files]; e.target.value = '';
+  for (const f of archivos) {
+    try { await api(`/api/admin/vehiculos/${galeriaDe.VehiculoId}/galeria`, { method: 'POST', body: JSON.stringify({ imagen: await leerFoto(f) }) }); }
+    catch (err) { avisoError('Una foto no se subió', err); break; }
+  }
+  pintarGaleria();
+});
+
+// ---------- anular venta ----------
+const dlgAnular = $('#dlg-anular'), fa = $('#form-anular');
+let anulando = null;
+fa.addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const r = await api(`/api/admin/ventas/${encodeURIComponent(anulando)}/anular`, { method: 'POST', body: JSON.stringify({ motivo: fa.motivo.value }) });
+    dlgAnular.close();
+    aviso(`Venta ${r.Numero} anulada`, `${esc(r.Codigo)} · ${esc(r.Vehiculo)} vuelve a estar disponible en el catálogo.`);
+    cargarVentas();
+  } catch (err) { avisoError('No se anuló la venta', err); }
+});
+
+// ---------- interesados ----------
+let interesados = [];
+async function cargarInteresados() {
+  interesados = await api('/api/admin/interesados');
+  globo(interesados.filter(i => i.Estado === 'Nuevo').length);
+  const f = $('#f-interesados').value;
+  const lista = interesados.filter(i => f === 'todos' || (f === 'activos' ? i.Estado !== 'Cerrado' : i.Estado === f));
+  tabla('#t-interesados', lista, [
+    { t: 'Recibido', f: i => fechaHora(i.Creado) },
+    { t: 'Nombre', k: 'Nombre' },
+    { t: 'Teléfono', f: i => { const n = i.Telefono.replace(/\D/g, ''); const wa = n.length === 8 ? '503' + n : n;
+        return `<a class="btn-mini" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hola ${i.Nombre}, le escribimos de Autolote Royal por su solicitud${i.Vehiculo ? ' del ' + i.Vehiculo : ''}.`)}" target="_blank" rel="noopener">${esc(i.Telefono)}</a>`; } },
+    { t: 'Vehículo', f: i => i.Codigo ? `<a href="/auto/${esc(i.Codigo)}" target="_blank" rel="noopener" style="color:var(--azul);font-weight:600">${esc(i.Codigo)}</a> ${esc(i.Vehiculo || '')}` : '—' },
+    { t: 'Quiere', f: i => `${esc(i.Tipo)}${i.Fecha ? `<br><small>${fecha(i.Fecha)}${i.Hora ? ' · ' + esc(i.Hora) : ''}</small>` : ''}` },
+    { t: 'Comentario', cl: 'mensaje', f: i => esc(i.Mensaje || '') },
+    { t: 'Estado', f: i => `<select class="sel-mini" data-interesado="${i.InteresadoId}" aria-label="Estado">${['Nuevo', 'Contactado', 'Cerrado'].map(e => `<option ${e === i.Estado ? 'selected' : ''}>${e}</option>`).join('')}</select>${i.Atendio ? `<br><small>${esc(i.Atendio)}</small>` : ''}` }],
+    'No hay solicitudes por ahora. Llegan desde el formulario de la página y de cada ficha.');
+}
+$('#f-interesados').addEventListener('change', cargarInteresados);
+document.addEventListener('change', async e => {
+  const s = e.target.closest('[data-interesado]');
+  if (!s) return;
+  try { await api(`/api/admin/interesados/${s.dataset.interesado}`, { method: 'PUT', body: JSON.stringify({ estado: s.value }) }); cargarInteresados(); }
+  catch (err) { avisoError('No se cambió el estado', err); }
+});
+
+// ---------- usuarios ----------
+let usuarios = [];
+async function cargarUsuarios() {
+  usuarios = await api('/api/admin/usuarios');
+  tabla('#t-usuarios', usuarios, [
+    { t: 'Usuario', k: 'Usuario' }, { t: 'Nombre', k: 'Nombre' },
+    { t: 'Rol', f: u => `<span class="estado ${u.Rol}">${u.Rol === 'admin' ? 'Administrador' : 'Vendedor'}</span>` },
+    { t: 'Estado', f: u => `<span class="estado ${u.Activo ? 'Disponible' : 'Inactivo'}">${u.Activo ? 'Activo' : 'Desactivado'}</span>` },
+    { t: 'Creado', f: u => fecha(u.Creado) },
+    { t: 'Acciones', f: u => `<div class="acciones-fila"><button class="btn-mini" type="button" data-clave="${u.UsuarioId}">Cambiar contraseña</button>
+        <button class="btn-mini ${u.Activo ? 'rojo' : ''}" type="button" data-activo="${u.UsuarioId}" data-valor="${u.Activo ? 0 : 1}">${u.Activo ? 'Desactivar' : 'Activar'}</button></div>` }],
+    'Todavía no hay vendedores. Créalos con el formulario de arriba.');
+}
+const fu = $('#form-usuario');
+fu.addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await api('/api/admin/usuarios', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(fu))) });
+    aviso('Usuario creado', `${esc(fu.nombre.value)} ya puede entrar con el usuario <b>${esc(fu.usuario.value.toLowerCase())}</b>.`);
+    fu.reset(); cargarUsuarios();
+  } catch (err) { avisoError('No se creó el usuario', err); }
+});
+const dlgClave = $('#dlg-clave'), fcl = $('#form-clave');
+let claveDe = null;
+fcl.addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await api(`/api/admin/usuarios/${claveDe.UsuarioId}`, { method: 'PUT', body: JSON.stringify({ clave: fcl.clave.value }) });
+    dlgClave.close(); fcl.reset(); aviso('Contraseña cambiada', `${esc(claveDe.Nombre)} ya entra con la nueva.`);
+  } catch (err) { avisoError('No se cambió la contraseña', err); }
+});
+
+// ---------- botones de las tablas ----------
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.matches('[data-cerrar]')) return b.closest('dialog').close();
+  if (b.dataset.foto) { fotoPara = { id: b.dataset.foto, codigo: b.dataset.codigo }; return $('#foto-input').click(); }
+  if (b.dataset.editar) return abrirEditar(b.dataset.editar);
+  if (b.dataset.galeria) return abrirGaleria(b.dataset.galeria).catch(err => avisoError('No se cargaron las fotos', err));
+  if (b.dataset.quitar) {
+    try { await api(`/api/admin/galeria/${b.dataset.quitar}`, { method: 'DELETE' }); pintarGaleria(); } catch (err) { avisoError('No se quitó la foto', err); }
+    return;
+  }
+  if (b.dataset.anular) {
+    anulando = b.dataset.anular; fa.reset();
+    $('#anular-texto').textContent = `${b.dataset.desc}. La venta sale de los reportes y de Excel, y el vehículo vuelve al catálogo. No se puede deshacer.`;
+    return dlgAnular.showModal();
+  }
+  if (b.dataset.clave) {
+    claveDe = usuarios.find(u => u.UsuarioId == b.dataset.clave); fcl.reset();
+    $('#clave-texto').textContent = `Para ${claveDe.Nombre} (${claveDe.Usuario}).`;
+    return dlgClave.showModal();
+  }
+  if (b.dataset.activo) {
+    try { await api(`/api/admin/usuarios/${b.dataset.activo}`, { method: 'PUT', body: JSON.stringify({ activo: b.dataset.valor === '1' }) }); cargarUsuarios(); }
+    catch (err) { avisoError('No se cambió el usuario', err); }
+  }
+});
 
 // ---------- compra ----------
 const fc = $('#form-compra');
@@ -142,28 +329,28 @@ fc.addEventListener('submit', async e => {
   try {
     const v = await api('/api/admin/compras', { method: 'POST', body: JSON.stringify(d) });
     ultimoNuevo = v.Codigo;
-    if (archivo) { try { await subirFoto(v.VehiculoId, archivo); } catch (err) { aviso('Compra guardada, pero la foto no', err.message, true); } }
-    aviso(`Compra ${v.NumeroCompra} guardada`, `${v.Codigo} · ${v.Marca} ${v.Modelo} entró al inventario. Excel lo mostrará en su próxima actualización.`);
+    if (archivo) { try { await subirFoto(v.VehiculoId, archivo); } catch (err) { avisoError('Compra guardada, pero la foto no', err); } }
+    aviso(`Compra ${v.NumeroCompra} guardada`, `${esc(v.Codigo)} · ${esc(v.Marca)} ${esc(v.Modelo)} entró al inventario. Excel lo mostrará en su próxima actualización.`);
     fc.reset(); fc.fecha.value = hoy(); calcCompra(); $('#previa-compra').hidden = true;
     mostrar('inventario');
-  } catch (err) { aviso('No se guardó la compra', err.message, true); }
+  } catch (err) { avisoError('No se guardó la compra', err); }
 });
 
 // ---------- venta ----------
 const fv = $('#form-venta');
 async function prepararVenta() {
   vehiculos = (await api('/api/admin/vehiculos')).filter(v => v.Estado === 'Disponible');
-  $('#sel-vehiculo').innerHTML = vehiculos.map(v => `<option value="${v.VehiculoId}">${v.Codigo} · ${v.Marca} ${v.Modelo} ${v.Anio} · ${dinero(v.PrecioVenta)}</option>`).join('')
+  $('#sel-vehiculo').innerHTML = vehiculos.map(v => `<option value="${v.VehiculoId}">${v.Codigo} · ${esc(v.Marca)} ${esc(v.Modelo)} ${v.Anio} · ${dinero(v.PrecioVenta)}</option>`).join('')
     || '<option value="">No hay vehículos disponibles</option>';
   const clientes = await api('/api/admin/clientes');
-  $('#sel-cliente').innerHTML = clientes.map(c => `<option value="${c.ClienteId}">${c.Nombre}${c.DUI ? ' · ' + c.DUI : ''}</option>`).join('');
+  $('#sel-cliente').innerHTML = clientes.map(c => `<option value="${c.ClienteId}">${esc(c.Nombre)}${c.DUI ? ' · ' + esc(c.DUI) : ''}</option>`).join('');
   elegirVehiculo();
 }
 function elegirVehiculo() {
   const v = vehiculos.find(x => x.VehiculoId == fv.vehiculoId.value);
   if (!v) { $('#previa').innerHTML = ''; return; }
-  $('#previa').innerHTML = `${v.Foto ? `<img src="${v.Foto}" alt="" style="width:100%;border-radius:10px;aspect-ratio:16/9;object-fit:cover">` : autoSVG(v.Tipo, v.Color)}<div><b style="font-family:var(--titulos);font-size:28px;text-transform:uppercase">${v.Marca} ${v.Modelo} ${v.Anio}</b>
-    <p class="sub">${v.Codigo} · ${v.Color} · ${km(v.Kilometraje)} · Costo ${dinero(v.Costo)}</p></div>`;
+  $('#previa').innerHTML = `${v.Foto ? `<img src="${v.Foto}" alt="" style="width:100%;border-radius:10px;aspect-ratio:16/9;object-fit:cover">` : autoSVG(v.Tipo, v.Color)}<div><b style="font-family:var(--titulos);font-size:28px;text-transform:uppercase">${esc(v.Marca)} ${esc(v.Modelo)} ${v.Anio}</b>
+    <p class="sub">${v.Codigo} · ${esc(v.Color)} · ${km(v.Kilometraje)} · Costo ${dinero(v.Costo)}</p></div>`;
   fv.precio.value = v.PrecioVenta; calcVenta();
 }
 function calcVenta() {
@@ -186,35 +373,38 @@ fv.addEventListener('submit', async e => {
   try {
     const v = await api('/api/admin/ventas', { method: 'POST', body: JSON.stringify(d) });
     ultimoNuevo = v['N° venta'];
-    aviso(`Venta ${v['N° venta']} guardada`, `${v.Codigo} · ${v['Vehículo']} vendido a ${v.Cliente}. Utilidad bruta ${dinero(v['Utilidad bruta'])}.`);
+    aviso(`Venta ${v['N° venta']} guardada`, `${esc(v.Codigo)} · ${esc(v['Vehículo'])} vendido a ${esc(v.Cliente)}. Utilidad bruta ${dinero(v['Utilidad bruta'])}.
+      <a href="/admin/comprobante.html?n=${encodeURIComponent(v['N° venta'])}" target="_blank" rel="noopener" style="display:block;margin-top:8px;color:#fff;font-weight:700;text-decoration:underline">Abrir comprobante →</a>`);
     fv.reset(); fv.fecha.value = hoy();
     mostrar('ventas');
-  } catch (err) { aviso('No se guardó la venta', err.message, true); }
+  } catch (err) { avisoError('No se guardó la venta', err); }
 });
 
 // ---------- inicio ----------
 async function iniciar() {
   fc.fecha.value = hoy(); fv.fecha.value = hoy();
-  const prov = await api('/api/admin/proveedores');
-  $('#sel-proveedor').innerHTML = prov.map(p => `<option value="${p.ProveedorId}">${p.Nombre}</option>`).join('');
-  cargarResumen();
+  mostrar('resumen');
+  if (esAdmin()) {
+    const prov = await api('/api/admin/proveedores');
+    $('#sel-proveedor').innerHTML = prov.map(p => `<option value="${p.ProveedorId}">${esc(p.Nombre)}</option>`).join('');
+  }
 }
-if (PIN) entrar();
+if (sesion && sesion.token) entrar();
 
 // ---------- descargar Excel ----------
 document.querySelectorAll('[data-excel]').forEach(b => b.addEventListener('click', async () => {
   const tipo = b.dataset.excel, texto = b.textContent;
   b.disabled = true; b.textContent = 'Preparando…';
   try {
-    const r = await fetch(`/api/admin/excel?tipo=${tipo}`, { headers: { 'x-admin-pin': PIN } });
-    if (r.status === 401) { salir(); throw new Error('PIN incorrecto'); }
+    const r = await fetch(`/api/admin/excel?tipo=${tipo}`, { headers: { Authorization: 'Bearer ' + sesion.token } });
+    if (r.status === 401) { salir(); throw new Error('Tu sesión terminó. Vuelve a entrar.'); }
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Error del servidor');
     const nombre = (/filename="?([^";]+)"?/.exec(r.headers.get('Content-Disposition') || '') || [])[1] || 'AutoloteRoyal.xlsx';
     const url = URL.createObjectURL(await r.blob());
     const a = Object.assign(document.createElement('a'), { href: url, download: nombre });
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
-    aviso('Excel descargado', `${nombre} está en tu carpeta de Descargas.`);
-  } catch (err) { aviso('No se pudo descargar', err.message, true); }
+    aviso('Excel descargado', `${esc(nombre)} está en tu carpeta de Descargas.`);
+  } catch (err) { avisoError('No se pudo descargar', err); }
   finally { b.disabled = false; b.textContent = texto; }
 }));

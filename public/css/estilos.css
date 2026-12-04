@@ -127,6 +127,66 @@ button, input, select, textarea { font: inherit; }
 .info small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--plata); }
 .info b { font-size: 17px; }
 
+/* enlace a la ficha desde la tarjeta */
+.auto h3 a:hover { color: var(--azul); }
+.ver-mas { font-size: 14px; font-weight: 600; color: var(--azul); }
+.ver-mas:hover { text-decoration: underline; }
+
+/* formulario de prueba de manejo */
+.contacto { grid-template-columns: 1.1fr .9fr; }
+.cita { grid-row: span 2; display: flex; flex-direction: column; gap: 12px; background: #fff; border: 1px solid var(--plata-claro); border-radius: 22px; padding: 30px; }
+.cita h3 { font-size: 30px; text-transform: uppercase; color: var(--noche); }
+.cita > p { color: var(--texto-suave); font-size: 15px; margin-bottom: 4px; }
+.cita label, .ficha-form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.cita input, .cita select, .ficha-form input, .ficha-form select, .ficha-form textarea, .calc input, .calc select { min-height: 46px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--plata-claro); background: #fff; color: var(--texto); width: 100%; }
+.cita input:focus, .cita select:focus, .ficha-form :is(input, select, textarea):focus, .calc :is(input, select):focus { border-color: var(--azul-claro); outline: none; }
+.cita-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cita .btn { margin-top: 6px; }
+.cita-estado { font-size: 15px; font-weight: 600; min-height: 22px; }
+.cita-estado.bien { color: var(--verde); }
+.cita-estado.mal { color: var(--rojo); }
+.trampa { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ===== ficha del vehículo ===== */
+.migas { font-size: 14px; color: var(--texto-suave); padding: 22px 0 6px; }
+.migas a { color: var(--azul); font-weight: 600; }
+.ficha { display: grid; grid-template-columns: 1.25fr .75fr; gap: 28px; align-items: start; padding-bottom: 72px; }
+.galeria .principal-foto { position: relative; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; background: linear-gradient(180deg, var(--plata-fondo), #E3E8F0); display: grid; place-items: center; border: 1px solid var(--plata-claro); }
+.galeria .principal-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.galeria .principal-foto svg { width: 80%; }
+.galeria .ref { position: absolute; left: 14px; bottom: 12px; font-size: 12px; font-weight: 600; color: #fff; background: rgb(10 22 56 / .6); padding: 3px 10px; border-radius: 999px; }
+.miniaturas { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.miniaturas button { width: 96px; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; border: 2px solid transparent; padding: 0; cursor: pointer; background: var(--plata-fondo); }
+.miniaturas button[aria-current="true"] { border-color: var(--azul); }
+.miniaturas img { width: 100%; height: 100%; object-fit: cover; }
+.ficha-datos { background: #fff; border: 1px solid var(--plata-claro); border-radius: 20px; padding: 26px; position: sticky; top: 112px; }
+.ficha-datos .codigo { font-size: 13px; font-weight: 700; letter-spacing: .1em; color: var(--plata); }
+.ficha-datos h1 { font-size: clamp(38px, 4vw, 54px); text-transform: uppercase; color: var(--noche); margin: 6px 0 4px; }
+.ficha-datos .sub { color: var(--texto-suave); font-weight: 600; }
+.ficha-datos .precio { margin: 18px 0; }
+.ficha-datos .precio b { font-size: 48px; }
+.ficha-datos .acciones { display: grid; gap: 10px; }
+.vendido { background: var(--plata-fondo); border-radius: 12px; padding: 12px 16px; font-weight: 600; color: var(--texto-suave); margin-top: 12px; }
+.tabla-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
+.tabla-specs div { background: var(--plata-fondo); border-radius: 12px; padding: 12px 14px; }
+.tabla-specs small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--plata); }
+.tabla-specs b { font-size: 16px; }
+.bloque { background: #fff; border: 1px solid var(--plata-claro); border-radius: 20px; padding: 26px; margin-top: 22px; }
+.bloque h2 { font-size: 30px; text-transform: uppercase; color: var(--noche); margin-bottom: 6px; }
+.bloque > p { color: var(--texto-suave); font-size: 15px; margin-bottom: 16px; }
+.calc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.calc label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.calc output { display: block; font-size: 13px; color: var(--texto-suave); font-weight: 600; }
+.cuota { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; background: var(--plata-fondo); border-radius: 14px; padding: 16px; }
+.cuota small { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-suave); }
+.cuota b { font-family: var(--titulos); font-size: 28px; color: var(--noche); }
+.cuota .grande b { color: var(--azul); font-size: 36px; }
+.nota-calc { font-size: 13px; color: var(--texto-suave); margin-top: 10px; }
+.ficha-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ficha-form .todo { grid-column: 1 / -1; }
+.ficha-form textarea { min-height: 90px; resize: vertical; }
+.ficha-form .btn { justify-self: start; }
+
 .pie { background: var(--noche); color: rgb(255 255 255 / .7); padding: 36px 0; font-size: 14px; }
 .pie .contenedor { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
 .pie a { color: #fff; font-weight: 600; }
@@ -137,6 +197,13 @@ button, input, select, textarea { font: inherit; }
   .grilla { grid-template-columns: repeat(2, 1fr); }
   .servicios { grid-template-columns: repeat(2, 1fr); }
   .contacto { grid-template-columns: 1fr; }
+  .cita { grid-row: auto; }
+  .ficha { display: flex; flex-direction: column; align-items: stretch; }
+  .ficha > div:first-child { display: contents; }      /* en el celular: foto, precio y botones, y después lo demás */
+  .galeria { order: 0; }
+  .ficha-datos { order: 1; position: static; margin-top: 18px; }
+  .bloque { order: 2; }
+  .calc, .cuota { grid-template-columns: 1fr 1fr; }
   .filtros .buscar { margin-left: 0; width: 100%; }
   .campo-buscar { flex: 1; width: auto; }
 }
@@ -145,6 +212,8 @@ button, input, select, textarea { font: inherit; }
   .encabezado .btn span { display: none; }
   .grilla, .servicios { grid-template-columns: 1fr; }
   .caja-azul { padding: 32px 24px; }
+  .ficha-form, .calc { grid-template-columns: 1fr; }
+  .cuota { grid-template-columns: 1fr 1fr; }
   .seccion { padding: 64px 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

@@ -12,12 +12,25 @@ La base en línea es la **única fuente de datos**. Lo que se registra en el pan
 - **Descargar Excel → Datos de ahora** (indicadores, inventario, compras, ventas, kardex y asientos contables automáticos);
 - **`AutoloteRoyal_Conectado.xlsx`**: lee la base en línea cada minuto con Power Query (`/api/excel/<vista>`), en cualquier computadora con internet. La primera vez Excel pide acceso: elige **API web** y escribe el PIN del panel (Excel lo guarda en esa PC, no en el archivo).
 
+### Qué tiene la página
+- **Catálogo** (`/`) con búsqueda, filtros y botón de WhatsApp (7501-7840) que ya dice qué carro es.
+- **Ficha de cada vehículo** (`/auto/VH-034`): fotos, datos, **calculadora de cuota mensual** y formulario de **prueba de manejo**. Al compartir el link en WhatsApp o Facebook sale con su foto, precio y descripción.
+- **Panel** (`/admin`): usuario y contraseña. El usuario `admin` entra con `ADMIN_PIN`; los vendedores se crean en *Usuarios* y cada compra y venta guarda quién la registró.
+  - Vendedor: resumen, inventario, registrar ventas, comprobantes, interesados y Excel.
+  - Administrador: además registra compras, edita vehículos, sube fotos (principal y extra), anula ventas y crea usuarios.
+- **Gráficas** en el resumen: ventas vs. costo, utilidad por mes, ventas por tipo y modelos más vendidos.
+- **Comprobante de venta** listo para imprimir o guardar en PDF (con el total en letras).
+- **Anular ventas**: pasan a la tabla `VentasAnuladas` con su motivo; el vehículo vuelve al catálogo y los reportes y Excel quedan cuadrados.
+- **Interesados**: las solicitudes de prueba de manejo llegan al panel; desde ahí se les escribe por WhatsApp y se marca si ya se contactaron.
+
+Los cambios a la base (tablas nuevas) están en `database/migraciones.sql` y se aplican solos al arrancar; nunca borran datos.
+
 Variables de entorno en Vercel (*Settings → Environment Variables*):
 
 | Nombre | Valor |
 |---|---|
 | `DATABASE_URL` | La pone Vercel sola al conectar la base (Storage) |
-| `ADMIN_PIN` | El PIN del panel administrativo (no dejes `royal2026` en internet) |
+| `ADMIN_PIN` | Contraseña del usuario `admin` del panel y llave del Excel conectado (sin ella, en internet no se puede entrar como admin) |
 
 Si la base está vacía, la página crea sola las tablas, vistas y funciones (`database/postgres.sql`) y carga los datos del ejercicio 2026-2027 (`database/postgres-datos.sql`).
 
@@ -31,6 +44,9 @@ Si la base está vacía, la página crea sola las tablas, vistas y funciones (`d
 | `excel-export.js` | Excel con los datos de ahora (botón *Descargar Excel* del panel) |
 | `database/postgres.sql`, `database/postgres-datos.sql` | Tablas, vistas, funciones y datos del ejercicio |
 | `AutoloteRoyal_Conectado.xlsx` | Excel que se actualiza solo desde la base en línea |
+| `database/migraciones.sql` | Tablas nuevas (usuarios, interesados, fotos extra, ventas anuladas); se aplican solas |
+| `plantillas/auto.html` | Ficha de cada vehículo (`/auto/<código>`) con su vista previa para redes |
+| `public/admin/comprobante.html` | Comprobante de venta para imprimir o guardar en PDF |
 | `vercel.json` | Rutas `/admin` y `/guia` en Vercel |
 
 ## Guía de exposición (/guia)

@@ -8,17 +8,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/estilos.css?v=3">
-  <link rel="stylesheet" href="/css/admin.css?v=4">
+  <link rel="stylesheet" href="/css/estilos.css?v=4">
+  <link rel="stylesheet" href="/css/admin.css?v=5">
 </head>
 <body class="panel">
-  <!-- Ingreso con PIN -->
+  <!-- Ingreso con usuario y contraseña -->
   <section class="login" id="login">
     <form id="form-login">
       <img src="/img/logo.png" alt="Autolote Royal">
       <h1>Panel administrativo</h1>
       <p>Compras, ventas e inventario conectados a la base de datos en línea.</p>
-      <input id="pin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN de administrador" autocomplete="current-password" required>
+      <label class="campo-login">Usuario<input id="usuario" value="admin" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label class="campo-login">Contraseña<input id="clave" type="password" autocomplete="current-password" required></label>
       <button class="btn btn-azul" type="submit">Entrar</button>
       <p class="error" id="login-error" role="alert"></p>
     </form>
@@ -29,12 +30,16 @@
       <img class="logo" src="/img/logo-escudo.png" alt="Autolote Royal">
       <button data-vista="resumen" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumen</button>
       <button data-vista="inventario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 17h14l-1.5-6.5a2 2 0 0 0-2-1.5h-7a2 2 0 0 0-2 1.5L5 17ZM7 20v-3M17 20v-3"/></svg>Inventario</button>
-      <button data-vista="compra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Registrar compra</button>
+      <button data-vista="compra" data-rol="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Registrar compra</button>
       <button data-vista="venta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h13M12 7l5 5-5 5M21 4v16"/></svg>Registrar venta</button>
-      <button data-vista="compras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6"/></svg>Historial de compras</button>
+      <button data-vista="compras" data-rol="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6"/></svg>Historial de compras</button>
       <button data-vista="ventas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6"/></svg>Historial de ventas</button>
+      <button data-vista="interesados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Interesados <span class="globo" id="globo-interesados" hidden></span></button>
+      <button data-vista="usuarios" data-rol="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0"/></svg>Usuarios</button>
       <button data-vista="excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Descargar Excel</button>
       <div class="abajo">
+        <p class="quien" id="quien"></p>
+        <button class="salir" type="button" id="btn-salir">Cerrar sesión</button>
         <p class="excel-vivo"><span class="punto-vivo" aria-hidden="true"></span>Excel se actualiza solo cada minuto</p>
         <a href="/guia">Guía contable →</a>
       </div>
@@ -56,11 +61,20 @@
           <div class="grafica" id="grafica"></div>
           <div class="leyenda"><span><i style="background:var(--azul)"></i>Ventas</span><span><i style="background:var(--plata-claro)"></i>Costo de ventas</span></div>
         </div>
+        <div class="tarjeta">
+          <h2>Utilidad bruta por mes</h2>
+          <p class="sub">Ventas menos costo de los vehículos vendidos, sin IVA.</p>
+          <div class="grafica" id="grafica-util"></div>
+        </div>
+        <div class="dos-col">
+          <div class="tarjeta"><h2>Ventas por tipo</h2><p class="sub">Unidades vendidas y utilidad de cada tipo.</p><div class="hbarras" id="por-tipo"></div></div>
+          <div class="tarjeta"><h2>Más vendidos</h2><p class="sub">Los modelos que más se venden.</p><div class="hbarras" id="top-modelos"></div></div>
+        </div>
       </section>
 
       <!-- INVENTARIO -->
       <section class="vista" id="v-inventario">
-        <div class="barra"><div><h1>Inventario</h1><p>Todos los vehículos registrados en la base de datos.</p></div>
+        <div class="barra"><div><h1>Inventario</h1><p>Todos los vehículos registrados en la base de datos. Solo se editan los disponibles.</p></div>
           <select id="f-estado" aria-label="Filtrar por estado"><option value="Disponible">Disponibles</option><option value="Vendido">Vendidos</option><option value="todos">Todos</option></select></div>
         <div class="tarjeta tabla-wrap"><table id="t-inventario"></table></div>
       </section>
@@ -90,7 +104,7 @@
             <div><small>Total a pagar</small><b id="c-total">$0.00</b></div>
             <div><small>Precio sugerido</small><b id="c-sug">$0.00</b></div>
           </div>
-          <div class="acciones"><button class="btn btn-azul" type="submit">Guardar compra</button><span class="sub">Se crea la compra, el detalle y el vehículo en SQL Server.</span></div>
+          <div class="acciones"><button class="btn btn-azul" type="submit">Guardar compra</button><span class="sub">Se crea la compra, el detalle y el vehículo en la base en línea.</span></div>
         </form>
       </section>
 
@@ -130,8 +144,31 @@
         <div class="tarjeta tabla-wrap"><table id="t-compras"></table></div>
       </section>
       <section class="vista" id="v-ventas">
-        <div class="barra"><div><h1>Historial de ventas</h1><p>Vista <code>vw_Ventas</code>.</p></div></div>
+        <div class="barra"><div><h1>Historial de ventas</h1><p>Vista <code>vw_Ventas</code>. Desde aquí sacas el comprobante o anulas una venta.</p></div></div>
         <div class="tarjeta tabla-wrap"><table id="t-ventas"></table></div>
+        <div class="tarjeta tabla-wrap" id="caja-anuladas" hidden><h2>Ventas anuladas</h2><p class="sub">Salen de los reportes y de Excel; el vehículo vuelve a estar disponible.</p><table id="t-anuladas"></table></div>
+      </section>
+
+      <!-- INTERESADOS -->
+      <section class="vista" id="v-interesados">
+        <div class="barra"><div><h1>Interesados</h1><p>Personas que pidieron prueba de manejo desde la página. Escríbeles y marca cómo va.</p></div>
+          <select id="f-interesados" aria-label="Filtrar por estado"><option value="activos">Nuevos y contactados</option><option value="todos">Todos</option><option value="Cerrado">Cerrados</option></select></div>
+        <div class="tarjeta tabla-wrap"><table id="t-interesados"></table></div>
+      </section>
+
+      <!-- USUARIOS -->
+      <section class="vista" id="v-usuarios">
+        <div class="barra"><div><h1>Usuarios</h1><p>Cada vendedor entra con su usuario; las ventas guardan quién las registró.</p></div></div>
+        <form class="tarjeta form" id="form-usuario" autocomplete="off">
+          <label>Usuario<input name="usuario" required placeholder="carlos.torres" autocapitalize="none" spellcheck="false"></label>
+          <label>Nombre completo<input name="nombre" required placeholder="Carlos Alberto Torres Hernández"></label>
+          <label>Rol<select name="rol"><option value="vendedor">Vendedor</option><option value="admin">Administrador</option></select></label>
+          <label>Contraseña<input name="clave" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
+          <div class="acciones"><button class="btn btn-azul" type="submit">Crear usuario</button>
+            <span class="sub">El vendedor puede ver el inventario, registrar ventas, sacar comprobantes y atender interesados. El administrador además registra compras, edita, anula y crea usuarios.</span></div>
+        </form>
+        <div class="tarjeta tabla-wrap"><table id="t-usuarios"></table>
+          <p class="sub" style="margin:14px 0 0">El usuario <b>admin</b> entra con la contraseña que está en Vercel (<code>ADMIN_PIN</code>); esa también es la llave del Excel conectado.</p></div>
       </section>
 
       <!-- DESCARGAR EXCEL -->
@@ -146,7 +183,7 @@
           </div>
           <div class="tarjeta descarga">
             <h2>Excel conectado</h2>
-            <p class="sub">Se actualiza solo cada minuto desde la base en línea, en cualquier computadora con internet. La primera vez Excel pide acceso: elige <b>API web</b> y escribe el PIN de este panel.</p>
+            <p class="sub">Se actualiza solo cada minuto desde la base en línea, en cualquier computadora con internet. La primera vez Excel pide acceso: elige <b>API web</b> y escribe la contraseña del usuario <b>admin</b>.</p>
             <button class="btn btn-borde" data-excel="conectado">Descargar Excel conectado</button>
           </div>
           <div class="tarjeta descarga">
@@ -160,9 +197,60 @@
     </main>
   </div>
 
+  <!-- Editar vehículo -->
+  <dialog class="dialogo" id="dlg-editar" aria-labelledby="dlg-editar-t">
+    <form class="form" id="form-editar" method="dialog">
+      <h2 class="todo" id="dlg-editar-t">Editar vehículo</h2>
+      <label>Marca<input name="marca" required></label>
+      <label>Modelo<input name="modelo" required></label>
+      <label>Año<input name="anio" type="number" min="1990" max="2030" required></label>
+      <label>Tipo<select name="tipo"><option>Sedán</option><option>SUV</option><option>Pick-up</option><option>Compacto</option></select></label>
+      <label>Color<input name="color" required></label>
+      <label>Kilometraje<input name="kilometraje" type="number" min="0" required></label>
+      <label>Transmisión<select name="transmision"><option>Automática</option><option>Manual</option></select></label>
+      <label>Combustible<select name="combustible"><option>Gasolina</option><option>Diésel</option><option>Híbrido</option></select></label>
+      <label>Costo (sin IVA)<input name="costo" type="number" min="1" step="0.01" required></label>
+      <label>Precio de venta (sin IVA)<input name="precioVenta" type="number" min="1" step="0.01" required></label>
+      <label class="doble">Descripción<input name="descripcion" maxlength="400"></label>
+      <p class="sub todo" style="margin:0">Si cambias el costo, también se corrige en la compra y su IVA crédito fiscal.</p>
+      <div class="acciones"><button class="btn btn-azul" type="submit" value="guardar">Guardar cambios</button><button class="btn btn-borde" type="button" data-cerrar>Cancelar</button></div>
+    </form>
+  </dialog>
+
+  <!-- Fotos extra -->
+  <dialog class="dialogo" id="dlg-galeria" aria-labelledby="dlg-galeria-t">
+    <h2 id="dlg-galeria-t">Fotos extra</h2>
+    <p class="sub">Aparecen en la ficha del vehículo debajo de la foto principal (hasta 8).</p>
+    <div class="galeria-admin" id="galeria-admin"></div>
+    <div class="acciones" style="display:flex;gap:12px;margin-top:16px">
+      <label class="btn btn-azul" style="flex-direction:row">Agregar fotos<input type="file" id="galeria-input" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
+      <button class="btn btn-borde" type="button" data-cerrar>Listo</button>
+    </div>
+  </dialog>
+
+  <!-- Anular venta -->
+  <dialog class="dialogo" id="dlg-anular" aria-labelledby="dlg-anular-t">
+    <form id="form-anular" method="dialog">
+      <h2 id="dlg-anular-t">Anular venta</h2>
+      <p class="sub" id="anular-texto"></p>
+      <label>Motivo<input name="motivo" required maxlength="200" placeholder="Por ejemplo: el cliente desistió de la compra"></label>
+      <div class="acciones" style="display:flex;gap:12px;margin-top:16px"><button class="btn btn-rojo" type="submit" value="anular">Anular venta</button><button class="btn btn-borde" type="button" data-cerrar>Cancelar</button></div>
+    </form>
+  </dialog>
+
+  <!-- Cambiar contraseña de un usuario -->
+  <dialog class="dialogo" id="dlg-clave" aria-labelledby="dlg-clave-t">
+    <form id="form-clave" method="dialog" autocomplete="off">
+      <h2 id="dlg-clave-t">Nueva contraseña</h2>
+      <p class="sub" id="clave-texto"></p>
+      <label>Contraseña<input name="clave" type="password" required minlength="6" autocomplete="new-password"></label>
+      <div class="acciones" style="display:flex;gap:12px;margin-top:16px"><button class="btn btn-azul" type="submit" value="ok">Guardar</button><button class="btn btn-borde" type="button" data-cerrar>Cancelar</button></div>
+    </form>
+  </dialog>
+
   <input type="file" id="foto-input" accept="image/jpeg,image/png,image/webp" hidden>
   <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
-  <script src="/js/autos.js?v=3"></script>
-  <script src="/js/admin.js?v=4"></script>
+  <script src="/js/autos.js?v=4"></script>
+  <script src="/js/admin.js?v=5"></script>
 </body>
 </html>

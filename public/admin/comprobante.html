@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comprobante de venta · Autolote Royal</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilos.css?v=4">
+  <style>
+    body { background: var(--plata-fondo); }
+    .herramientas { display: flex; gap: 10px; justify-content: center; padding: 20px; flex-wrap: wrap; }
+    .hoja { width: min(100% - 32px, 820px); margin: 0 auto 40px; background: #fff; border-radius: 14px; padding: 44px 48px; box-shadow: var(--sombra); font-size: 15px; }
+    .cab { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; border-bottom: 3px solid var(--azul); padding-bottom: 18px; }
+    .cab img { height: 92px; width: auto; }
+    .empresa b { font-family: var(--titulos); font-size: 24px; text-transform: uppercase; color: var(--noche); display: block; }
+    .empresa span { display: block; color: var(--texto-suave); font-size: 14px; }
+    .doc { text-align: right; }
+    .doc h1 { font-size: 30px; text-transform: uppercase; color: var(--azul); }
+    .doc .num { font-family: var(--titulos); font-size: 26px; color: var(--noche); }
+    .doc span { display: block; color: var(--texto-suave); font-size: 14px; }
+    .partes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 24px 0; }
+    .partes div { background: var(--plata-fondo); border-radius: 12px; padding: 14px 16px; }
+    .partes small, th { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--plata); }
+    .partes b { display: block; font-size: 17px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; padding: 10px 8px; border-bottom: 2px solid var(--plata-claro); }
+    td { padding: 12px 8px; border-bottom: 1px solid var(--plata-fondo); vertical-align: top; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .totales { margin-left: auto; width: min(100%, 320px); margin-top: 16px; }
+    .totales div { display: flex; justify-content: space-between; padding: 6px 8px; }
+    .totales .total { border-top: 2px solid var(--noche); margin-top: 6px; padding-top: 10px; font-family: var(--titulos); font-size: 26px; color: var(--noche); }
+    .letras { margin-top: 10px; font-size: 14px; color: var(--texto-suave); }
+    .firmas { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 64px; text-align: center; font-size: 13px; color: var(--texto-suave); }
+    .firmas div { border-top: 1px solid var(--texto-suave); padding-top: 8px; }
+    .pie-doc { margin-top: 30px; font-size: 12px; color: var(--plata); text-align: center; }
+    .mensaje { text-align: center; padding: 60px 20px; color: var(--texto-suave); }
+    @media print {
+      @page { size: letter; margin: 14mm; }
+      body { background: #fff; }
+      .herramientas { display: none; }
+      .hoja { box-shadow: none; padding: 0; width: 100%; margin: 0; border-radius: 0; }
+    }
+    @media (max-width: 620px) { .hoja { padding: 24px; } .cab, .partes { grid-template-columns: 1fr; display: grid; } .doc { text-align: left; } }
+  </style>
+</head>
+<body>
+  <div class="herramientas">
+    <button class="btn btn-azul" type="button" onclick="window.print()">Guardar PDF o imprimir</button>
+    <a class="btn btn-borde" href="/admin">Volver al panel</a>
+  </div>
+  <article class="hoja" id="hoja"><p class="mensaje">Cargando comprobante…</p></article>
+
+  <script src="/js/autos.js?v=4"></script>
+  <script>
+    // Convierte el total a letras (para el comprobante)
+    function enLetras(n) {
+      const u = ['', 'UN', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE', 'DIEZ', 'ONCE', 'DOCE', 'TRECE', 'CATORCE', 'QUINCE',
+        'DIECISÉIS', 'DIECISIETE', 'DIECIOCHO', 'DIECINUEVE', 'VEINTE', 'VEINTIÚN', 'VEINTIDÓS', 'VEINTITRÉS', 'VEINTICUATRO', 'VEINTICINCO',
+        'VEINTISÉIS', 'VEINTISIETE', 'VEINTIOCHO', 'VEINTINUEVE'];
+      const d = ['', '', '', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA'];
+      const c = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS', 'OCHOCIENTOS', 'NOVECIENTOS'];
+      const menorMil = x => {
+        if (x === 100) return 'CIEN';
+        const ce = Math.floor(x / 100), r = x % 100;
+        const dec = r < 30 ? u[r] : d[Math.floor(r / 10)] + (r % 10 ? ' Y ' + u[r % 10] : '');
+        return [c[ce], dec].filter(Boolean).join(' ');
+      };
+      const entero = Math.floor(n), cent = Math.round((n - entero) * 100);
+      const miles = Math.floor(entero / 1000), resto = entero % 1000;
+      const texto = [miles ? (miles === 1 ? 'MIL' : menorMil(miles) + ' MIL') : '', menorMil(resto)].filter(Boolean).join(' ') || 'CERO';
+      return `${texto} ${String(cent).padStart(2, '0')}/100 DÓLARES`;
+    }
+    (async () => {
+      const hoja = document.getElementById('hoja');
+      const numero = new URLSearchParams(location.search).get('n') || '';
+      const s = JSON.parse(sessionStorage.getItem('sesion') || 'null');
+      if (!s) { hoja.innerHTML = '<p class="mensaje">Entra al panel primero y vuelve a abrir el comprobante desde el historial de ventas.</p>'; return; }
+      try {
+        const r = await fetch('/api/admin/ventas/' + encodeURIComponent(numero) + '/comprobante', { headers: { Authorization: 'Bearer ' + s.token } });
+        const v = await r.json();
+        if (!r.ok) throw new Error(v.error || 'No se pudo cargar.');
+        const total = v.Precio + v.IVA;
+        document.title = `Comprobante ${v.Numero} · ${v.Cliente}`;
+        hoja.innerHTML = `
+          <header class="cab">
+            <div style="display:flex;gap:18px;align-items:center">
+              <img src="/img/logo.png" alt="Autolote Royal">
+              <div class="empresa"><b>AUTOLOTEROYAL, S.A. de C.V.</b><span>Venta de vehículos seminuevos</span><span>San Miguel, El Salvador</span><span>Tel. ${TELEFONO}</span></div>
+            </div>
+            <div class="doc"><h1>Comprobante de venta</h1><div class="num">N° ${esc(v.Numero)}</div><span>Fecha: ${new Date(v.Fecha).toLocaleDateString('es-SV', { timeZone: 'UTC' })}</span></div>
+          </header>
+          <section class="partes">
+            <div><small>Cliente</small><b>${esc(v.Cliente)}</b>${v.DUI ? `<span>DUI ${esc(v.DUI)}</span>` : ''}${v.Telefono ? `<span> · Tel. ${esc(v.Telefono)}</span>` : ''}</div>
+            <div><small>Condiciones</small><b>${esc(v.FormaPago)}</b><span>Vendedor: ${esc(v.Vendedor || '—')}</span></div>
+          </section>
+          <table>
+            <thead><tr><th>Cant.</th><th>Descripción</th><th class="num">Precio unitario</th><th class="num">Ventas gravadas</th></tr></thead>
+            <tbody><tr><td>1</td><td><b>${esc(v.Marca)} ${esc(v.Modelo)} ${v.Anio}</b><br>
+              <span style="color:var(--texto-suave);font-size:14px">Código ${esc(v.Codigo)} · ${esc(v.Tipo)} · color ${esc(v.Color)} · ${km(v.Kilometraje)} · ${esc(v.Transmision)} · ${esc(v.Combustible)}</span></td>
+              <td class="num">${dinero(v.Precio)}</td><td class="num">${dinero(v.Precio)}</td></tr></tbody>
+          </table>
+          <div class="totales">
+            <div><span>Sumas</span><b>${dinero(v.Precio)}</b></div>
+            <div><span>IVA 13%</span><b>${dinero(v.IVA)}</b></div>
+            <div class="total"><span>Total</span><span>${dinero(total)}</span></div>
+          </div>
+          <p class="letras">Son: ${enLetras(total)}</p>
+          <div class="firmas"><div>Entregado por · Autolote Royal</div><div>Recibido por · ${esc(v.Cliente)}</div></div>
+          <p class="pie-doc">Documento de un proyecto académico (UNIVO); no es un documento tributario electrónico (DTE) del Ministerio de Hacienda.
+            ${v.RegistradoPor ? `Registró: ${esc(v.RegistradoPor)}.` : ''}</p>`;
+      } catch (e) { hoja.innerHTML = `<p class="mensaje">${esc(e.message)}</p>`; }
+    })();
+  </script>
+</body>
+</html>

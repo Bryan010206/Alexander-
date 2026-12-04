@@ -10,6 +10,7 @@ async function cargar() {
     autos = await r.json();
     indicadores();
     pintar();
+    llenarCita();
   } catch (e) {
     document.getElementById('grilla').innerHTML = `<div class="vacio">No se pudo cargar el inventario: ${e.message}</div>`;
   }
@@ -34,12 +35,12 @@ function pintar() {
   if (!lista.length) { g.innerHTML = '<div class="vacio">No hay vehículos con ese filtro por ahora.</div>'; return; }
   g.innerHTML = lista.map(a => `
     <article class="auto">
-      <div class="auto-foto">
+      <a class="auto-foto" href="/auto/${a.Codigo}" aria-label="Ver ${esc(a.Marca)} ${esc(a.Modelo)} ${a.Anio}">
         <span class="codigo">${a.Codigo}</span><span class="tipo">${a.Tipo}</span>
-        ${a.Foto ? `<img src="${a.Foto}" alt="${a.Marca} ${a.Modelo} ${a.Anio}, color ${a.Color}" loading="lazy">` : autoSVG(a.Tipo, a.Color)}
-      </div>
+        ${a.Foto ? `<img src="${a.Foto}" alt="${esc(a.Marca)} ${esc(a.Modelo)} ${a.Anio}, color ${esc(a.Color)}" loading="lazy">` : autoSVG(a.Tipo, a.Color)}
+      </a>
       <div class="auto-cuerpo">
-        <h3>${a.Marca} ${a.Modelo}<small>${a.Anio} · ${a.Color}</small></h3>
+        <h3><a href="/auto/${a.Codigo}">${esc(a.Marca)} ${esc(a.Modelo)}</a><small>${a.Anio} · ${esc(a.Color)}</small></h3>
         <div class="specs">
           <span>${km(a.Kilometraje)}</span><span>${a.Transmision}</span>
           <span>${a.Combustible}</span><span>Revisado en taller</span>
@@ -47,8 +48,9 @@ function pintar() {
         <div class="precio-fila">
           <div class="precio"><b>${dinero(a.PrecioVenta * (1 + IVA))}</b><span>IVA incluido</span></div>
           <a class="btn btn-azul" target="_blank" rel="noopener"
-             href="https://wa.me/50370000000?text=${encodeURIComponent(`Hola, me interesa el ${a.Marca} ${a.Modelo} ${a.Anio} (${a.Codigo}).`)}">Me interesa</a>
+             href="${waLink(`Hola, me interesa el ${a.Marca} ${a.Modelo} ${a.Anio} (${a.Codigo}) que vi en la página: ${location.origin}/auto/${a.Codigo}`)}">Me interesa</a>
         </div>
+        <a class="ver-mas" href="/auto/${a.Codigo}">Ver detalles, fotos y cuota mensual →</a>
       </div>
     </article>`).join('');
 }
@@ -61,5 +63,36 @@ document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () =
 }));
 document.getElementById('buscar').addEventListener('input', pintar);
 document.getElementById('orden').addEventListener('change', pintar);
+// ---------- prueba de manejo ----------
+function llenarCita() {
+  const sel = document.getElementById('cita-vehiculo');
+  if (!sel || sel.dataset.listo === String(autos.length)) return;
+  const actual = sel.value;
+  sel.innerHTML = '<option value="">Todavía no sé</option>' +
+    autos.map(a => `<option value="${a.Codigo}">${esc(a.Marca)} ${esc(a.Modelo)} ${a.Anio} · ${a.Codigo}</option>`).join('');
+  sel.value = actual; sel.dataset.listo = String(autos.length);
+}
+const formCita = document.getElementById('form-cita');
+if (formCita) {
+  formCita.fecha.min = new Date().toISOString().slice(0, 10);
+  formCita.addEventListener('submit', async e => {
+    e.preventDefault();
+    const estado = formCita.querySelector('.cita-estado'), boton = formCita.querySelector('button');
+    const datos = Object.fromEntries(new FormData(formCita));
+    if (!datos.nombre.trim() || datos.telefono.replace(/\D/g, '').length < 8) {
+      estado.className = 'cita-estado mal'; estado.textContent = 'Escribe tu nombre y un teléfono de 8 dígitos.'; return;
+    }
+    boton.disabled = true; estado.className = 'cita-estado'; estado.textContent = 'Enviando…';
+    try {
+      const r = await fetch('/api/interesados', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'No se pudo enviar.');
+      formCita.reset();
+      estado.className = 'cita-estado bien'; estado.textContent = '¡Listo! Te llamamos pronto para confirmar.';
+    } catch (err) { estado.className = 'cita-estado mal'; estado.textContent = err.message; }
+    finally { boton.disabled = false; }
+  });
+}
+
 cargar();
 setInterval(cargar, 30000); // se actualiza solo cada 30 segundos

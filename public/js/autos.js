@@ -31,3 +31,9 @@ function autoSVG(tipo, color) {
 const dinero = n => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dineroCorto = n => '$' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
 const km = n => Number(n || 0).toLocaleString('en-US') + ' km';
+
+// WhatsApp del negocio (7501-7840)
+const WHATSAPP = '50375017840';
+const TELEFONO = '7501-7840';
+const waLink = texto => `https://wa.me/${WHATSAPP}${texto ? '?text=' + encodeURIComponent(texto) : ''}`;
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

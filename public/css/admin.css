@@ -109,3 +109,58 @@ input:focus, select:focus, textarea:focus { border-color: var(--azul-claro); out
 .descarga .btn { align-self: flex-start; }
 .descarga .etiqueta { align-self: flex-start; margin-bottom: 10px; }
 @media (max-width: 1000px) { .descargas { grid-template-columns: 1fr; } }
+
+/* ===== usuarios, sesión y menú ===== */
+.login .campo-login { text-align: left; margin-bottom: 12px; }
+.login .campo-login input { width: 100%; font-size: 17px; letter-spacing: 0; text-align: left; }
+.login #clave { letter-spacing: .15em; }
+.globo { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #F5C542; color: var(--noche); font-size: 12px; font-weight: 800; display: inline-grid; place-items: center; }
+.quien { color: #fff; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.quien small { display: block; color: rgb(255 255 255 / .55); font-weight: 500; }
+.lateral .salir { padding: 6px 0; background: none; color: rgb(255 255 255 / .7); font-size: 13px; text-decoration: underline; margin-bottom: 12px; width: auto; }
+.lateral .salir:hover { background: none; color: #fff; }
+
+/* ===== gráficas extra ===== */
+.dos-col { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.dos-col .tarjeta { margin-bottom: 22px; }
+.grafica .barras i.u { background: var(--verde); width: 60%; }
+.grafica .barras i.u.neg { background: var(--rojo); }
+.hbarras { display: grid; gap: 12px; }
+.hbarra { display: grid; grid-template-columns: 150px 1fr auto; gap: 12px; align-items: center; font-size: 14px; }
+.hbarra b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbarra .pista { height: 14px; background: var(--plata-fondo); border-radius: 999px; overflow: hidden; }
+.hbarra .pista i { display: block; height: 100%; background: var(--azul); border-radius: 999px; }
+.hbarra span { color: var(--texto-suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ===== botones de cada fila ===== */
+.acciones-fila { display: flex; gap: 6px; flex-wrap: nowrap; }
+.btn-mini.rojo { border-color: var(--rojo); color: var(--rojo); }
+.btn-mini.rojo:hover { background: var(--rojo); color: #fff; }
+a.btn-mini { display: inline-flex; align-items: center; text-decoration: none; }
+.btn-rojo { background: var(--rojo); color: #fff; }
+.btn-rojo:hover { background: #9E241E; }
+.estado.Nuevo { background: #FFF4D6; color: #8A6100; }
+.estado.Contactado { background: #DCE7FF; color: var(--azul); }
+.estado.Cerrado { background: var(--plata-fondo); color: var(--texto-suave); }
+.estado.admin { background: #DCE7FF; color: var(--azul); }
+.estado.vendedor { background: #E1F4EA; color: var(--verde); }
+.estado.Inactivo { background: #FBE3E1; color: var(--rojo); }
+td.mensaje { white-space: normal; min-width: 220px; max-width: 360px; font-size: 13.5px; color: var(--texto-suave); }
+.sel-mini { min-height: 34px; padding: 4px 8px; font-size: 13px; border-radius: 8px; }
+
+/* ===== ventanas (dialog) ===== */
+.dialogo { border: 0; border-radius: 20px; padding: 26px; width: min(760px, calc(100% - 32px)); box-shadow: 0 40px 80px -30px #000; }
+.dialogo::backdrop { background: rgb(10 22 56 / .55); }
+.dialogo h2 { font-size: 30px; text-transform: uppercase; color: var(--noche); margin-bottom: 6px; }
+.dialogo .sub { color: var(--texto-suave); font-size: 14px; margin-bottom: 12px; }
+#dlg-anular, #dlg-clave { width: min(480px, calc(100% - 32px)); }
+.galeria-admin { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.galeria-admin figure { margin: 0; position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: var(--plata-fondo); }
+.galeria-admin img { width: 100%; height: 100%; object-fit: cover; }
+.galeria-admin button { position: absolute; right: 6px; top: 6px; border: 0; border-radius: 8px; background: rgb(10 22 56 / .75); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 8px; cursor: pointer; }
+.galeria-admin .vacio-g { grid-column: 1 / -1; color: var(--texto-suave); font-size: 14px; padding: 18px; text-align: center; border: 1px dashed var(--plata-claro); border-radius: 12px; }
+@media (max-width: 1100px) { .dos-col { grid-template-columns: 1fr; } }
+@media (max-width: 800px) { .galeria-admin { grid-template-columns: repeat(2, 1fr); } .hbarra { grid-template-columns: 100px 1fr auto; } }
+.form > * { min-width: 0; }
+.form input, .form select, .form textarea { width: 100%; min-width: 0; }
+td small { color: var(--texto-suave); font-size: 12.5px; }
