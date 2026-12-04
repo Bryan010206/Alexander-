@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/estilos.css?v=4">
+  <link rel="stylesheet" href="/css/estilos.css?v=6">
   <style>
     body { background: var(--plata-fondo); }
     .herramientas { display: flex; gap: 10px; justify-content: center; padding: 20px; flex-wrap: wrap; }
@@ -44,7 +44,21 @@
       .herramientas { display: none; }
       .hoja { box-shadow: none; padding: 0; width: 100%; margin: 0; border-radius: 0; }
     }
-    @media (max-width: 620px) { .hoja { padding: 24px; } .cab, .partes { grid-template-columns: 1fr; display: grid; } .doc { text-align: left; } }
+    .cab > div, .partes > div { min-width: 0; }
+    @media (max-width: 620px) {
+      .herramientas .btn { flex: 1 1 100%; }
+      .hoja { padding: 20px; font-size: 14px; }
+      .cab, .partes { grid-template-columns: 1fr; display: grid; }
+      .cab > div:first-child { flex-direction: column; align-items: flex-start !important; }
+      .cab img { height: 70px; }
+      .doc { text-align: left; }
+      .doc h1 { font-size: 24px; }
+      th, td { padding: 8px 4px; }
+      th { font-size: 10px; }
+      .col-unit { display: none; }
+      .totales { width: 100%; }
+      .firmas { gap: 16px; margin-top: 44px; }
+    }
   </style>
 </head>
 <body>
@@ -98,10 +112,10 @@
             <div><small>Condiciones</small><b>${esc(v.FormaPago)}</b><span>Vendedor: ${esc(v.Vendedor || '—')}</span></div>
           </section>
           <table>
-            <thead><tr><th>Cant.</th><th>Descripción</th><th class="num">Precio unitario</th><th class="num">Ventas gravadas</th></tr></thead>
+            <thead><tr><th>Cant.</th><th>Descripción</th><th class="num col-unit">Precio unitario</th><th class="num">Ventas gravadas</th></tr></thead>
             <tbody><tr><td>1</td><td><b>${esc(v.Marca)} ${esc(v.Modelo)} ${v.Anio}</b><br>
               <span style="color:var(--texto-suave);font-size:14px">Código ${esc(v.Codigo)} · ${esc(v.Tipo)} · color ${esc(v.Color)} · ${km(v.Kilometraje)} · ${esc(v.Transmision)} · ${esc(v.Combustible)}</span></td>
-              <td class="num">${dinero(v.Precio)}</td><td class="num">${dinero(v.Precio)}</td></tr></tbody>
+              <td class="num col-unit">${dinero(v.Precio)}</td><td class="num">${dinero(v.Precio)}</td></tr></tbody>
           </table>
           <div class="totales">
             <div><span>Sumas</span><b>${dinero(v.Precio)}</b></div>

@@ -164,3 +164,45 @@ td.mensaje { white-space: normal; min-width: 220px; max-width: 360px; font-size:
 .form > * { min-width: 0; }
 .form input, .form select, .form textarea { width: 100%; min-width: 0; }
 td small { color: var(--texto-suave); font-size: 12.5px; }
+
+/* ===== panel en celular y tablet ===== */
+.app { grid-template-columns: 250px minmax(0, 1fr); }
+.principal, .kpis > *, .dos-col > * { min-width: 0; }
+@media (max-width: 800px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .lateral { position: sticky; top: 0; z-index: 20; height: auto; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding: 8px 10px; scrollbar-width: none; }
+  .lateral::-webkit-scrollbar { display: none; }
+  .lateral button { width: auto; flex: 0 0 auto; white-space: nowrap; padding: 9px 12px; font-size: 14px; }
+  .lateral button svg { width: 18px; height: 18px; }
+  .lateral .abajo { display: flex; align-items: center; margin: 0; padding: 0 4px; flex: 0 0 auto; }
+  .lateral .abajo .quien, .lateral .abajo .excel-vivo, .lateral .abajo a { display: none; }
+  .lateral .salir { margin: 0; white-space: nowrap; }
+  .barra { flex-wrap: wrap; }
+  .barra h1 { font-size: 32px; }
+  .kpi b { font-size: 30px; }
+  .grafica { gap: 4px; height: 200px; }
+  .mes span { font-size: 10px; }
+  .hbarra { grid-template-columns: 90px 1fr; }
+  .hbarra span { grid-column: 2; font-size: 12.5px; }
+  .vista-previa { grid-template-columns: 1fr; }
+  .dialogo { padding: 18px; }
+  .dialogo .form { grid-template-columns: 1fr 1fr; }
+  .aviso { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+}
+@media (max-width: 480px) {
+  .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { padding: 14px; }
+  .kpi b { font-size: 24px; }
+  .dialogo .form { grid-template-columns: 1fr; }
+  .galeria-admin { grid-template-columns: 1fr 1fr; }
+  .login form { padding: 24px; }
+}
+.barra { flex-wrap: wrap; }
+.calculo > div, .descargas > *, .form > * { min-width: 0; }
+.calculo b { overflow-wrap: anywhere; }
+.form .acciones { flex-wrap: wrap; }
+.descarga h2 { overflow-wrap: break-word; }
+@media (max-width: 1200px) { .descargas { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .calculo b { font-size: 22px; } }
+@media (max-width: 480px) { .calculo { grid-template-columns: 1fr 1fr; } .calculo b { font-size: 19px; } }
+@media (max-width: 480px) { .descarga .btn { white-space: normal; text-align: center; align-self: stretch; } }

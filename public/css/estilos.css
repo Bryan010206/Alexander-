@@ -228,3 +228,27 @@ button, input, select, textarea { font: inherit; }
   .seccion { padding: 64px 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* ===== ajustes para pantallas pequeñas ===== */
+.portada .contenedor > *, .contacto > *, .ficha > *, .titulo-seccion > * { min-width: 0; }
+.portada h1, .titulo-seccion h2, .ficha-datos h1, .panel-cita h2 { overflow-wrap: break-word; }
+@media (max-width: 620px) {
+  .portada h1 { font-size: 42px; }
+  .portada .contenedor { padding: 48px 0 60px; }
+  .portada .acciones .btn { width: 100%; }
+  .filtros .buscar { flex-wrap: wrap; }
+  .campo-buscar, .orden { width: 100%; flex: 1 1 100%; }
+  .encabezado .contenedor { height: 76px; gap: 12px; }
+  .marca img { height: 62px; }
+  .encabezado .btn { margin-left: auto; }
+  .panel, .panel-cita { padding: 18px; border-radius: 18px; }
+  .ficha-datos .precio b { font-size: 40px; }
+  .cita-fila { grid-template-columns: 1fr; }
+  .tabla-specs { grid-template-columns: 1fr 1fr; }
+  .precio-fila { flex-wrap: wrap; }
+}
+.datos > *, .grilla > *, .servicios > * { min-width: 0; }
+.precio-fila { flex-wrap: wrap; }
+@media (max-width: 1100px) and (min-width: 981px) { .grilla { gap: 16px; } .precio b { font-size: 30px; } }
+@media (max-width: 620px) { .dato b { font-size: 30px; } .tablero { padding: 18px; } }
+@media (max-width: 360px) { .datos { grid-template-columns: 1fr; } }
