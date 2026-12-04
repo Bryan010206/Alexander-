@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía de exposición · Ciclo contable Autolote Royal</title>
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="stylesheet" href="/guia/guia.css?v=1">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="/" title="Ir a la página de Autolote Royal">
+      <img src="/img/logo-escudo.png" alt="Autolote Royal">
+      <div>
+        <strong>Autolote Royal</strong>
+        <span>Ciclo contable 01/10/2026 – 30/09/2027</span>
+      </div>
+    </a>
+    <nav class="pestanas" role="tablist">
+      <button class="pestana activa" data-tab="guia" role="tab">Guía de exposición</button>
+      <button class="pestana" data-tab="detalle" role="tab">Detalle de cada Excel</button>
+      <button class="pestana" data-tab="vivo" role="tab"><i class="punto"></i>Datos en vivo</button>
+    </nav>
+    <div class="acciones">
+      <input type="search" id="buscar" placeholder="Buscar (ej. aguinaldo)" aria-label="Buscar en la guía">
+      <button id="imprimir" title="Imprimir o guardar como PDF">Imprimir</button>
+    </div>
+  </header>
+
+  <section class="estado" aria-live="polite">
+    <div class="chip" id="chip-excel"><i></i><span>Excel contable: conectando…</span></div>
+    <div class="chip" id="chip-bd"><i></i><span>Base de datos: conectando…</span></div>
+    <div class="chip suave" id="chip-hora"><span>Se actualiza sola cada 30 segundos</span></div>
+    <button class="chip boton" id="actualizar">Actualizar ahora</button>
+  </section>
+
+  <section class="cifras">
+    <div><span>Ventas (Excel)</span><strong class="dato" data-k="er:ventas-de-vehiculos" data-d="0">$643,000</strong></div>
+    <div><span>Utilidad neta</span><strong class="dato" data-k="er:utilidad-neta-del-ejercicio" data-d="2">$19,266.28</strong></div>
+    <div><span>Inventario final</span><strong class="dato" data-k="cv:inventario-final" data-d="0">$58,300</strong></div>
+    <div><span>Activo = Pasivo + Patrimonio</span><strong class="dato" data-k="bg:total-activo" data-d="2">$563,658.49</strong></div>
+    <div class="ok" id="kpi-verificacion"><span>Verificación del Excel</span><strong id="resultado-verificacion">TODO CUADRA</strong></div>
+  </section>
+
+  <div class="aviso oculto" id="aviso-cambio"></div>
+
+  <div class="contenedor">
+    <aside class="indice">
+      <div class="nav-tab" data-for="guia">
+        <p>Secciones</p>
+        <a href="#como-usar">Cómo usar esta guía</a>
+<a href="#empresa">1. La empresa, el catálogo y los supuestos</a>
+<a href="#inventario">2. Inventario inicial y control de vehículos</a>
+<a href="#planilla">3. Planilla, provisiones y depreciación</a>
+<a href="#diario">4. Libro diario</a>
+<a href="#mayor">5. Libro mayor y balance de comprobación</a>
+<a href="#ajustes">6. Partidas de ajuste y balance ajustado</a>
+<a href="#resultados">7. Estado de resultados</a>
+<a href="#cierre">8. Partidas de cierre y balance general</a>
+<a href="#preguntas">9. Preguntas probables del catedrático</a>
+      </div>
+      <div class="nav-tab oculto" data-for="detalle">
+        <p>Archivos</p>
+        <a href="#mapa">Mapa de archivos</a>
+<a href="#d-inventario">1. Inventario Inicial AutoloteRoyal 2026</a>
+<a href="#d-planilla">2. Planilla AutoloteRoyal 2026</a>
+<a href="#d-diario">3. Libro Diario AutoloteRoyal 2026</a>
+<a href="#d-mayor">4. 01 Libro Mayor y 02 Balance de Comprobacion</a>
+<a href="#d-ajustes">5. 03 Partidas de Ajuste y 04 Balance Ajustado</a>
+<a href="#d-resultados">6. 05 Estado de Resultados</a>
+<a href="#d-cierre">7. 06 Partidas de Cierre, 07 Balance General y Verificación</a>
+      </div>
+      <div class="nav-tab oculto" data-for="vivo">
+        <p>Excel contable</p>
+        <a href="#v-verificacion">Verificación</a>
+        <a href="#v-resultados">Estado de resultados</a>
+        <a href="#v-balance">Balance general</a>
+        <a href="#v-ventas">Ventas por mes</a>
+        <a href="#v-ajustes">Ajustes y cierre</a>
+        <a href="#v-planilla">Planilla</a>
+        <p>Base de datos</p>
+        <a href="#v-indicadores">Indicadores</a>
+        <a href="#v-resumen">Resumen mensual</a>
+        <a href="#v-inventario">Inventario disponible</a>
+        <a href="#v-ventas-bd">Últimas ventas</a>
+      </div>
+    </aside>
+
+    <main>
+      <article class="panel" id="panel-guia">
+        <h1>Guía de exposición</h1>
+        <p class="lead">Las cifras en <span class="muestra">azul subrayado</span> salen del Excel contable: si cambian el Excel y lo guardan, aquí se actualizan solas.</p>
+        <h2 id="como-usar">Cómo usar esta guía</h2>
+<p>Cada sección es lo que un compañero explica de una hoja del Excel: qué es, de dónde salen los números y la cifra clave que debe mencionar. El hilo de toda la exposición es uno: <strong>todo nace del inventario inicial y termina cuadrado en el Balance General (<span class="dato" data-k="bg:total-activo" data-d="2">$563,658.49</span> = <span class="dato" data-k="bg:total-activo" data-d="2">$563,658.49</span>)</strong>.</p>
+<p>Archivo principal: <code>AutoloteRoyal_Ciclo_Contable_2026-2027.xlsx</code> (las demás hojas sueltas son copias de este).</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Expositor</th>
+<th>Parte</th>
+<th>Hojas del Excel</th>
+<th>Tiempo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Empresa, catálogo y supuestos</td>
+<td>Supuestos, Catálogo</td>
+<td>3 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Inventario inicial y vehículos</td>
+<td>Inventario Inicial, Control Vehículos</td>
+<td>4 min</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Planilla y provisiones</td>
+<td>Planilla, Provisiones</td>
+<td>4 min</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Libro diario</td>
+<td>Ingresos y Gastos, Libro Diario</td>
+<td>4 min</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Mayor y comprobación</td>
+<td>Libro Mayor, Balance de Comprobación</td>
+<td>3 min</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Ajustes y balance ajustado</td>
+<td>Partidas de Ajuste, Balance Ajustado</td>
+<td>4 min</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Resultados, cierre y balance general</td>
+<td>Estado de Resultados, Partidas de Cierre, Balance General, Verificación</td>
+<td>5 min</td>
+</tr>
+</tbody>
+</table></div>
+<p>Si son menos de 7, junten 4+5 y 6+7. Al final, abran la hoja <strong>Verificación</strong>: todas las filas dicen OK y el resultado general dice "TODO CUADRA".</p>
+<h2 id="empresa">1. La empresa, el catálogo y los supuestos</h2>
+<p><strong>AutoloteRoyal, S.A. de C.V.</strong> compra y vende vehículos usados y da servicio de taller y car wash. El ejercicio va del <strong>1 de octubre de 2026 al 30 de septiembre de 2027</strong> (12 meses) y se abre con un <strong>capital social de <span class="dato" data-k="bg:capital-social" data-d="0">$530,000</span></strong>.</p>
+<p>Qué decir del catálogo: usamos la estructura estándar salvadoreña.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Grupo</th>
+<th>Naturaleza</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Activo</td>
+<td>Deudora</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Pasivo</td>
+<td>Acreedora</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Patrimonio</td>
+<td>Acreedora</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Costos y gastos</td>
+<td>Deudora</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Ingresos</td>
+<td>Acreedora</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Cuenta liquidadora (610101 Pérdidas y ganancias)</td>
+<td>Se usa solo en el cierre</td>
+</tr>
+</tbody>
+</table></div>
+<p>Supuestos que hay que mencionar (hoja <strong>Supuestos</strong>):</p>
+<ul>
+<li>IVA 13 % en compras y ventas.</li>
+<li>ISSS: 3 % empleado y 7.5 % patrono, con techo de $1,000.</li>
+<li>AFP: 7.25 % empleado y 8.75 % patrono.</li>
+<li>Retención de ISR según la tabla mensual; pago a cuenta 1.75 % de los ingresos brutos.</li>
+<li>ISR 30 % porque los ingresos pasan de $150,000; reserva legal 7 % de la utilidad.</li>
+<li>Margen de venta de los vehículos: 25 % sobre el costo.</li>
+</ul>
+<p>Frase para abrir: "Todo lo que van a ver sale de estos supuestos; si cambiamos uno, el Excel recalcula todo el ciclo".</p>
+<h2 id="inventario">2. Inventario inicial y control de vehículos</h2>
+<p>La empresa abre con <strong>10 vehículos por <span class="dato" data-k="ii:vehiculos:subtotal" data-d="0">$162,350</span></strong> (más IVA <span class="dato" data-k="ii:vehiculos:iva" data-d="2">$21,105.50</span>) y <strong>activos de operación por <span class="dato" data-k="ii:activos:subtotal" data-d="0">$94,310</span></strong> (mobiliario, computación y POS, seguridad, taller, transporte, mejoras al local y gastos de organización). La inversión inicial total es <strong><span class="dato" data-k="ii:inversion:subtotal" data-d="0">$256,660</span> sin IVA (<span class="dato" data-k="ii:inversion:total" data-d="2">$289,635.80</span> con IVA)</strong>; el resto del capital queda en bancos.</p>
+<p>En el año se compran más carros en tres reabastecimientos:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Unidades</th>
+<th>Costo sin IVA</th>
+<th>IVA crédito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01/10/2026 (inicial)</td>
+<td>10</td>
+<td><span class="dato" data-k="ii:vehiculos:subtotal" data-d="0">$162,350</span></td>
+<td><span class="dato" data-k="ii:vehiculos:iva" data-d="2">$21,105.50</span></td>
+</tr>
+<tr>
+<td>15/01/2027</td>
+<td>8</td>
+<td><span class="dato" data-k="cv:compra-2:costo" data-d="0">$136,600</span></td>
+<td><span class="dato" data-k="cv:compra-2:iva" data-d="0">$17,758</span></td>
+</tr>
+<tr>
+<td>15/04/2027</td>
+<td>8</td>
+<td><span class="dato" data-k="cv:compra-3:costo" data-d="0">$143,600</span></td>
+<td><span class="dato" data-k="cv:compra-3:iva" data-d="0">$18,668</span></td>
+</tr>
+<tr>
+<td>15/07/2027</td>
+<td>7</td>
+<td><span class="dato" data-k="cv:compra-4:costo" data-d="0">$129,300</span></td>
+<td><span class="dato" data-k="cv:compra-4:iva" data-d="0">$16,809</span></td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>33</strong></td>
+<td><strong><span class="dato" data-k="cv:total-costo" data-d="0">$571,850</span></strong></td>
+<td><strong><span class="dato" data-k="cv:total-iva-credito" data-d="2">$74,340.50</span></strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>La hoja <strong>Control Vehículos</strong> es como un kardex: cada carro tiene costo, fecha de compra, fecha de venta y precio. Se venden <strong>30 unidades por <span class="dato" data-k="er:ventas-de-vehiculos" data-d="0">$643,000</span></strong>, con costo de <span class="dato" data-k="er:costo-de-venta-de-vehiculos" data-d="0">$513,550</span> y utilidad bruta de <span class="dato" data-k="cv:total-utilidad" data-d="0">$129,450</span>. Quedan <strong>3 vehículos sin vender = inventario final <span class="dato" data-k="bg:inventario-de-vehiculos" data-d="0">$58,300</span></strong>.</p>
+<div class="formula">Inv. inicial + Compras − Costo de venta = Inv. final<br><span><span class="dato" data-k="ii:vehiculos:subtotal" data-d="0">$162,350</span> + <span class="dato" data-k="dv:compras-reabastecimiento" data-d="0">$409,500</span> − <span class="dato" data-k="er:costo-de-venta-de-vehiculos" data-d="0">$513,550</span> = <span class="dato" data-k="bg:inventario-de-vehiculos" data-d="0">$58,300</span></span></div>
+
+<p>Ese mismo saldo aparece en el Libro Mayor y en el Balance General (la hoja Verificación lo comprueba).</p>
+<h2 id="planilla">3. Planilla, provisiones y depreciación</h2>
+<p>Son <strong>8 empleados</strong> (gerente de <span class="dato" data-k="pl:3:salario-bruto" data-d="0">$1,000</span>, asesores de venta de <span class="dato" data-k="pl:1:salario-bruto" data-d="0">$600</span> y personal de taller y administración). La planilla mensual es de <strong><span class="dato" data-k="er:indemnizaciones" data-d="2">$4,676.40</span> brutos</strong>; al trabajador se le descuenta ISSS, AFP y renta, y la empresa paga sus cuotas patronales encima.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Concepto</th>
+<th>Mensual</th>
+<th>Anual (× 12)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Salarios brutos</td>
+<td><span class="dato" data-k="er:indemnizaciones" data-d="2">$4,676.40</span></td>
+<td><span class="dato" data-k="er:sueldos-y-salarios" data-d="2">$56,116.80</span></td>
+</tr>
+<tr>
+<td>ISSS laboral 3 %</td>
+<td><span class="dato" data-k="bg:retencion-isss-laboral-por-pagar" data-d="2">$140.28</span></td>
+<td><span class="dato" data-k="pl:anual:isss-laboral-3" data-d="2">$1,683.36</span></td>
+</tr>
+<tr>
+<td>AFP laboral 7.25 %</td>
+<td><span class="dato" data-k="bg:retencion-afp-laboral-por-pagar" data-d="2">$339.05</span></td>
+<td><span class="dato" data-k="pl:anual:afp-laboral-7-25" data-d="2">$4,068.60</span></td>
+</tr>
+<tr>
+<td>ISR retenido</td>
+<td><span class="dato" data-k="bg:retencion-isr-por-pagar" data-d="2">$85.95</span></td>
+<td><span class="dato" data-k="pl:anual:isr-retenido" data-d="2">$1,031.40</span></td>
+</tr>
+<tr>
+<td><strong>Líquido a pagar</strong></td>
+<td><strong><span class="dato" data-k="pl:mensual:salario-liquido" data-d="2">$4,111.12</span></strong></td>
+<td><strong><span class="dato" data-k="pl:anual:salario-liquido" data-d="2">$49,333.44</span></strong></td>
+</tr>
+<tr>
+<td>ISSS patronal 7.5 %</td>
+<td><span class="dato" data-k="bg:cuota-patronal-isss-por-pagar" data-d="2">$350.73</span></td>
+<td><span class="dato" data-k="er:cuota-patronal-isss" data-d="2">$4,208.76</span></td>
+</tr>
+<tr>
+<td>AFP patronal 8.75 %</td>
+<td><span class="dato" data-k="bg:cuota-patronal-afp-por-pagar" data-d="2">$409.19</span></td>
+<td><span class="dato" data-k="er:cuota-patronal-afp" data-d="2">$4,910.28</span></td>
+</tr>
+<tr>
+<td><strong>Costo total empresa</strong></td>
+<td><strong><span class="dato" data-k="pl:mensual:costo-total-empresa" data-d="2">$5,436.32</span></strong></td>
+<td><strong><span class="dato" data-k="pl:anual:costo-total-empresa" data-d="2">$65,235.84</span></strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Provisiones laborales (hoja <strong>Provisiones</strong>, base Código de Trabajo):</p>
+<ul>
+<li><strong>Vacaciones</strong> <span class="dato" data-k="er:vacaciones" data-d="2">$3,039.66</span>: 15 días de salario + 30 % de recargo.</li>
+<li><strong>Aguinaldo</strong> <span class="dato" data-k="er:aguinaldos" data-d="2">$2,338.20</span> de gasto: 15 días (Art. 198 CT); se pagó en diciembre la parte proporcional y quedan <span class="dato" data-k="bg:provision-de-aguinaldo-por-pagar" data-d="2">$1,870.56</span> por pagar al cierre.</li>
+<li><strong>Indemnización</strong> <span class="dato" data-k="er:indemnizaciones" data-d="2">$4,676.40</span>: 30 días por año, va al pasivo no corriente.</li>
+</ul>
+<p>Depreciación por línea recta con los porcentajes máximos de la LISR (Art. 30): 50 % otros bienes muebles, 25 % vehículos, 10 % mejoras; total <strong><span class="dato" data-k="er:depreciacion" data-d="0">$29,865</span></strong>. Los gastos de organización (<span class="dato" data-k="bg:gastos-de-organizacion" data-d="0">$1,500</span>) se amortizan al 20 %: <strong><span class="dato" data-k="er:amortizacion" data-d="0">$300</span></strong>.</p>
+<h2 id="diario">4. Libro diario</h2>
+<p>El Libro Diario registra <strong>74 partidas</strong> en orden de fecha, y sus sumas son iguales: <strong>Debe <span class="dato" data-k="ld:debe" data-d="2">$2,702,859.18</span> = Haber <span class="dato" data-k="ld:debe" data-d="2">$2,702,859.18</span></strong>. Ninguna partida está descuadrada.</p>
+<p>Tipos de partidas que hay que saber explicar con un ejemplo:</p>
+<ol>
+<li><strong>Partida de apertura</strong> (01/10/2026): partida 1, Bancos a Capital social <span class="dato" data-k="bg:capital-social" data-d="0">$530,000</span>; partidas 2 a 12, caja chica, los 10 vehículos y los activos de apertura pagados desde Bancos.</li>
+<li><strong>Compras de vehículos</strong>: cargo a Inventario y a IVA crédito fiscal; abono a Bancos.</li>
+<li><strong>Ventas de vehículos</strong>: cargo a Bancos; abono a Ventas e IVA débito fiscal. Al mismo tiempo se carga Costo de venta y se abona Inventario (sistema perpetuo).</li>
+<li><strong>Servicios de taller y car wash</strong>: <span class="dato" data-k="er:ingresos-por-servicios-de-taller-y-car-wash" data-d="0">$44,100</span> en el año, con su IVA.</li>
+<li><strong>Planilla mensual</strong>: cargo a Sueldos y cuotas patronales; abono a Bancos y a las retenciones por pagar (ISSS, AFP, renta).</li>
+<li><strong>Gastos del mes</strong> (hoja <em>Ingresos y Gastos</em>): alquiler <span class="dato" data-k="ig:10-2026:alquiler-del-local" data-d="0">$1,500</span> mensual, energía, agua, internet, publicidad, combustible, mantenimiento y suministros.</li>
+<li><strong>Pago de impuestos</strong>: el día 10 de cada mes se paga ISSS, AFP, la renta retenida y el pago a cuenta 1.75 % (F-14) del mes anterior. El IVA se liquida al final, en el ajuste 7.</li>
+</ol>
+<p>Idea clave: cada partida lleva fecha, cuentas con código, Debe, Haber y concepto, y siempre Debe = Haber.</p>
+<h2 id="mayor">5. Libro mayor y balance de comprobación</h2>
+<p>El <strong>Libro Mayor</strong> toma cada partida del diario y la pasa a su cuenta (cuenta T): suma cargos, suma abonos y saca el saldo. Ejemplo para mostrar: <strong>Bancos</strong> nunca queda en negativo; su saldo más bajo del año es <span class="dato" data-k="vf:bancos-saldo-mas-bajo-del-ano-libro-mayor" data-d="2">$163,169.29</span> y termina en <strong><span class="dato" data-k="bg:bancos" data-d="2">$439,439.22</span></strong>.</p>
+<p>El <strong>Balance de Comprobación</strong> junta todas las cuentas del mayor con sus movimientos y saldos. Sirve para probar que el diario se pasó bien al mayor: <strong>sumas iguales de <span class="dato" data-k="ld:debe" data-d="2">$2,702,859.18</span></strong> en Debe y Haber, y saldos deudores = saldos acreedores.</p>
+<p>Qué decir si preguntan la diferencia:</p>
+<ul>
+<li>Diario = orden cronológico (por fecha).</li>
+<li>Mayor = orden por cuenta.</li>
+<li>Comprobación = resumen de saldos para verificar que todo cuadra antes de ajustar.</li>
+</ul>
+<h2 id="ajustes">6. Partidas de ajuste y balance ajustado</h2>
+<p>Al 30/09/2027 se hacen <strong>7 ajustes</strong> (partidas 75 a 81) para reconocer gastos que ya se devengaron pero no se habían registrado. Suman <strong><span class="dato" data-k="aj:total" data-d="2">$130,483.37</span></strong> en Debe y Haber.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>N°</th>
+<th>Ajuste</th>
+<th>Cargo</th>
+<th>Abono</th>
+<th>Monto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Vacaciones (15 días + 30 %)</td>
+<td>Vacaciones</td>
+<td>Provisión de vacaciones por pagar</td>
+<td><span class="dato" data-k="er:vacaciones" data-d="2">$3,039.66</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Aguinaldo del 13/12/2026 al 30/09/2027 (292 días)</td>
+<td>Aguinaldos</td>
+<td>Provisión de aguinaldo por pagar</td>
+<td><span class="dato" data-k="bg:provision-de-aguinaldo-por-pagar" data-d="2">$1,870.56</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Indemnización (30 días)</td>
+<td>Indemnizaciones</td>
+<td>Provisión para indemnizaciones</td>
+<td><span class="dato" data-k="er:indemnizaciones" data-d="2">$4,676.40</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Depreciación anual</td>
+<td>Depreciación</td>
+<td>Depreciación acumulada</td>
+<td><span class="dato" data-k="er:depreciacion" data-d="2">$29,865.00</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Amortización gastos de organización</td>
+<td>Amortización</td>
+<td>Amortización acumulada</td>
+<td><span class="dato" data-k="er:amortizacion" data-d="2">$300.00</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Pago a cuenta de septiembre (se paga en octubre)</td>
+<td>Pago a cuenta del ISR</td>
+<td>Pago a cuenta por pagar</td>
+<td><span class="dato" data-k="bg:pago-a-cuenta-por-pagar" data-d="2">$1,408.75</span></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Liquidación de IVA del ejercicio</td>
+<td>IVA débito fiscal</td>
+<td>IVA crédito fiscal</td>
+<td><span class="dato" data-k="aj:7" data-d="2">$89,323.00</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>En el ajuste 7 el débito se compensa con el crédito: no queda IVA por pagar y sobra un <strong>remanente de crédito fiscal de <span class="dato" data-k="bg:iva-credito-fiscal-remanente" data-d="0">$1,287</span></strong> a favor de la empresa.</p>
+<p>El <strong>Balance Ajustado</strong> es el balance de comprobación más los ajustes. Tiene tres pares de columnas (antes, ajustes, ajustado) y los saldos ajustados cuadran en <strong><span class="dato" data-k="ba:ajustado" data-d="2">$1,259,585.57</span></strong>. De aquí salen directamente el Estado de Resultados y el Balance General.</p>
+<h2 id="resultados">7. Estado de resultados</h2>
+<p>La empresa ganó: <strong>utilidad neta de <span class="dato" data-k="er:utilidad-neta-del-ejercicio" data-d="2">$19,266.28</span></strong> del 01/10/2026 al 30/09/2027.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Concepto</th>
+<th>Monto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ventas de vehículos</td>
+<td><span class="dato" data-k="er:ventas-de-vehiculos" data-d="2">$643,000.00</span></td>
+</tr>
+<tr>
+<td>Servicios de taller y car wash</td>
+<td><span class="dato" data-k="er:ingresos-por-servicios-de-taller-y-car-wash" data-d="2">$44,100.00</span></td>
+</tr>
+<tr>
+<td><strong>Total ingresos</strong></td>
+<td><strong><span class="dato" data-k="er:total-ingresos" data-d="2">$687,100.00</span></strong></td>
+</tr>
+<tr>
+<td>(−) Costo de venta</td>
+<td><span class="dato" data-k="er:costo-de-venta-de-vehiculos" data-d="2">$513,550.00</span></td>
+</tr>
+<tr>
+<td><strong>Utilidad bruta</strong></td>
+<td><strong><span class="dato" data-k="er:utilidad-bruta" data-d="2">$173,550.00</span></strong></td>
+</tr>
+<tr>
+<td>(−) Gastos de operación</td>
+<td><span class="dato" data-k="er:total-gastos-de-operacion" data-d="2">$143,955.10</span></td>
+</tr>
+<tr>
+<td><strong>Utilidad antes de reserva e ISR</strong></td>
+<td><strong><span class="dato" data-k="er:utilidad-antes-de-reserva-legal-e-impuesto-sobre-la-renta" data-d="2">$29,594.90</span></strong></td>
+</tr>
+<tr>
+<td>(−) Reserva legal 7 %</td>
+<td><span class="dato" data-k="er:reserva-legal-7" data-d="2">$2,071.64</span></td>
+</tr>
+<tr>
+<td><strong>Utilidad antes de ISR</strong></td>
+<td><strong><span class="dato" data-k="er:utilidad-antes-de-impuesto-sobre-la-renta" data-d="2">$27,523.26</span></strong></td>
+</tr>
+<tr>
+<td>(−) ISR 30 %</td>
+<td><span class="dato" data-k="er:impuesto-sobre-la-renta-30" data-d="2">$8,256.98</span></td>
+</tr>
+<tr>
+<td><strong>Utilidad neta</strong></td>
+<td><strong><span class="dato" data-k="er:utilidad-neta-del-ejercicio" data-d="2">$19,266.28</span></strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Cómo explicarlo en voz alta:</p>
+<ul>
+<li>Los gastos más grandes son sueldos (<span class="dato" data-k="er:sueldos-y-salarios" data-d="2">$56,116.80</span>), depreciación (<span class="dato" data-k="er:depreciacion" data-d="0">$29,865</span>) y alquiler (<span class="dato" data-k="er:alquiler-del-local" data-d="0">$18,000</span>).</li>
+<li>La reserva legal se resta antes del ISR porque la LISR (Art. 31) la permite deducir.</li>
+<li>El ISR es 30 % porque los ingresos superan $150,000.</li>
+<li>Margen neto: <span class="dato" data-k="er:utilidad-neta-del-ejercicio" data-d="2">$19,266.28</span> ÷ <span class="dato" data-k="er:total-ingresos" data-d="0">$687,100</span> = 2.8 % de cada dólar vendido.</li>
+</ul>
+<h2 id="cierre">8. Partidas de cierre y balance general</h2>
+<p>Se hacen <strong>7 partidas de cierre</strong> (82 a 88) y la cuenta <strong>Pérdidas y ganancias queda en cero</strong>, que es la prueba de que el cierre está bien.</p>
+<ol>
+<li><strong>Ingresos</strong>: se cargan Ventas y Servicios (<span class="dato" data-k="er:total-ingresos" data-d="0">$687,100</span>) contra Pérdidas y ganancias.</li>
+<li><strong>Costos y gastos</strong>: se abonan todos (<span class="dato" data-k="ci:2" data-d="2">$657,505.10</span>) contra Pérdidas y ganancias.</li>
+<li><strong>Reserva legal</strong>: <span class="dato" data-k="er:reserva-legal-7" data-d="2">$2,071.64</span> al patrimonio.</li>
+<li><strong>ISR</strong>: <span class="dato" data-k="er:impuesto-sobre-la-renta-30" data-d="2">$8,256.98</span> a Impuesto sobre la renta por pagar.</li>
+<li><strong>Compensación</strong>: el ISR se paga con el pago a cuenta del año (<span class="dato" data-k="ig:total:pago-a-cuenta-1-75" data-d="2">$12,024.25</span>); sobran <strong><span class="dato" data-k="bg:pago-a-cuenta-del-isr-excedente-a-favor" data-d="2">$3,767.27</span> a favor</strong>.</li>
+<li><strong>Utilidad</strong>: <span class="dato" data-k="er:utilidad-neta-del-ejercicio" data-d="2">$19,266.28</span> pasa a Utilidad del ejercicio (patrimonio).</li>
+<li><strong>Cuentas de balance</strong>: se cierran activo, pasivo y patrimonio; se reabren el 01/10/2027.</li>
+</ol>
+<p>Cuenta rápida: <span class="dato" data-k="er:total-ingresos" data-d="0">$687,100</span> − <span class="dato" data-k="ci:2" data-d="2">$657,505.10</span> − <span class="dato" data-k="er:reserva-legal-7" data-d="2">$2,071.64</span> − <span class="dato" data-k="er:impuesto-sobre-la-renta-30" data-d="2">$8,256.98</span> = <span class="dato" data-k="er:utilidad-neta-del-ejercicio" data-d="2">$19,266.28</span>.</p>
+<p><strong>Balance General al 30/09/2027:</strong></p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Rubro</th>
+<th>Monto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Activo corriente (bancos <span class="dato" data-k="bg:bancos" data-d="2">$439,439.22</span>, inventario <span class="dato" data-k="bg:inventario-de-vehiculos" data-d="0">$58,300</span>, IVA y pago a cuenta a favor)</td>
+<td><span class="dato" data-k="bg:total-activo-corriente" data-d="2">$503,093.49</span></td>
+</tr>
+<tr>
+<td>Activo no corriente (activo fijo neto de depreciación, gastos de organización, depósito)</td>
+<td><span class="dato" data-k="bg:total-activo-no-corriente" data-d="2">$60,565.00</span></td>
+</tr>
+<tr>
+<td><strong>Total activo</strong></td>
+<td><strong><span class="dato" data-k="bg:total-activo" data-d="2">$563,658.49</span></strong></td>
+</tr>
+<tr>
+<td>Pasivo corriente (retenciones, cuotas, vacaciones, aguinaldo, pago a cuenta)</td>
+<td><span class="dato" data-k="bg:total-pasivo-corriente" data-d="2">$7,644.17</span></td>
+</tr>
+<tr>
+<td>Pasivo no corriente (indemnizaciones)</td>
+<td><span class="dato" data-k="er:indemnizaciones" data-d="2">$4,676.40</span></td>
+</tr>
+<tr>
+<td><strong>Total pasivo</strong></td>
+<td><strong><span class="dato" data-k="bg:total-pasivo" data-d="2">$12,320.57</span></strong></td>
+</tr>
+<tr>
+<td>Patrimonio (capital <span class="dato" data-k="bg:capital-social" data-d="0">$530,000</span> + reserva <span class="dato" data-k="er:reserva-legal-7" data-d="2">$2,071.64</span> + utilidad <span class="dato" data-k="er:utilidad-neta-del-ejercicio" data-d="2">$19,266.28</span>)</td>
+<td><span class="dato" data-k="bg:total-patrimonio" data-d="2">$551,337.92</span></td>
+</tr>
+<tr>
+<td><strong>Total pasivo + patrimonio</strong></td>
+<td><strong><span class="dato" data-k="bg:total-activo" data-d="2">$563,658.49</span></strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Frase de cierre: "Activo = Pasivo + Patrimonio, diferencia cero, y la hoja Verificación confirma las 14 comprobaciones en OK".</p>
+<h2 id="preguntas">9. Preguntas probables del catedrático</h2>
+<details><summary>¿Cómo saben que todo cuadra?</summary>
+La hoja Verificación revisa 14 puntos: diario, comprobación, ajustes y cierre con Debe = Haber; Pérdidas y ganancias en cero; inventario del mayor igual al control de vehículos; y Activo = Pasivo + Patrimonio. Todas dan OK.
+</details>
+
+<details><summary>¿Por qué el inventario final es <span class="dato" data-k="bg:inventario-de-vehiculos" data-d="0">$58,300</span>?</summary>
+Son los 3 carros que no se vendieron, a su costo. Sale de inventario inicial + compras − costo de venta.
+</details>
+
+<details><summary>¿Por qué la reserva legal va antes del ISR?</summary>
+Porque es 7 % de la utilidad y la LISR permite deducirla de la renta imponible (Art. 31).
+</details>
+
+<details><summary>¿Por qué no pagan ISR al final?</summary>
+Porque durante el año ya pagaron <span class="dato" data-k="ig:total:pago-a-cuenta-1-75" data-d="2">$12,024.25</span> de pago a cuenta (1.75 % de los ingresos). El ISR fue <span class="dato" data-k="er:impuesto-sobre-la-renta-30" data-d="2">$8,256.98</span>, así que quedan <span class="dato" data-k="bg:pago-a-cuenta-del-isr-excedente-a-favor" data-d="2">$3,767.27</span> a favor.
+</details>
+
+<details><summary>¿Por qué el IVA por pagar es cero?</summary>
+El débito de las ventas se compensó con el crédito de las compras; quedó un remanente de crédito de <span class="dato" data-k="bg:iva-credito-fiscal-remanente" data-d="0">$1,287</span> para el siguiente período.
+</details>
+
+<details><summary>¿Por qué la indemnización es pasivo no corriente?</summary>
+Se pagaría solo si hay despido, normalmente en un plazo mayor a un año.
+</details>
+
+<details><summary>¿Qué porcentajes de depreciación usaron?</summary>
+Los máximos del Art. 30 LISR: 50 % otros bienes muebles, 25 % vehículos, 10 % mejoras. Amortización 20 %.
+</details>
+
+<details><summary>¿Por qué el aguinaldo de ajuste es solo <span class="dato" data-k="bg:provision-de-aguinaldo-por-pagar" data-d="2">$1,870.56</span>?</summary>
+Porque la parte del 01/10 al 12/12/2026 ya se pagó en diciembre (<span class="dato" data-k="pv:total:aguinaldo-pagado" data-d="2">$467.64</span>). El ajuste reconoce los 292 días del 13/12/2026 al 30/09/2027.
+</details>
+
+<details><summary>¿Qué pasa si cambio un dato?</summary>
+El archivo usa fórmulas: si se cambia un supuesto o un precio, se recalcula todo el ciclo hasta el Balance General.
+</details>
+      </article>
+
+      <article class="panel oculto" id="panel-detalle">
+        <h1>Qué hay dentro de cada Excel</h1>
+        <p class="lead">Recorrido hoja por hoja: qué columnas tiene cada una, de dónde sale cada número y qué señalar en pantalla.</p>
+        <h2 id="mapa">Mapa de archivos</h2>
+<p>El archivo maestro <code>AutoloteRoyal_Ciclo_Contable_2026-2027.xlsx</code> trae las 16 hojas conectadas con fórmulas. Los demás archivos son las mismas hojas separadas para entregarlas por partes. Si alguien cambia un dato, que lo cambie en el maestro.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Hojas que trae</th>
+<th>Filas aprox.</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inventario_Inicial_AutoloteRoyal_2026</td>
+<td>Inventario Inicial, Control Vehículos</td>
+<td>121 + 62</td>
+<td>Con qué arranca la empresa y la vida de cada carro</td>
+</tr>
+<tr>
+<td>Planilla_AutoloteRoyal_2026</td>
+<td>Planilla, Provisiones</td>
+<td>14 + 26</td>
+<td>Sueldos, descuentos y prestaciones de los 8 empleados</td>
+</tr>
+<tr>
+<td>Libro_Diario_AutoloteRoyal_2026</td>
+<td>Libro Diario, Ingresos y Gastos, Catálogo, Supuestos</td>
+<td>696 + 18 + 56 + 40</td>
+<td>Las 74 partidas del año y los datos que las alimentan</td>
+</tr>
+<tr>
+<td>01_Libro_Mayor</td>
+<td>Libro Mayor</td>
+<td>548</td>
+<td>Cada cuenta con sus movimientos y saldo</td>
+</tr>
+<tr>
+<td>02_Balance_de_Comprobacion</td>
+<td>Balance de Comprobación</td>
+<td>42</td>
+<td>Sumas y saldos de todas las cuentas</td>
+</tr>
+<tr>
+<td>03_Partidas_de_Ajuste</td>
+<td>Partidas de Ajuste</td>
+<td>71</td>
+<td>7 ajustes al 30/09/2027</td>
+</tr>
+<tr>
+<td>04_Balance_de_Comprobacion_Ajustado</td>
+<td>Balance Ajustado</td>
+<td>52</td>
+<td>Comprobación + ajustes</td>
+</tr>
+<tr>
+<td>05_Estado_de_Resultados</td>
+<td>Estado de Resultados</td>
+<td>37</td>
+<td>Ingresos − costos − gastos = utilidad</td>
+</tr>
+<tr>
+<td>06_Partidas_de_Cierre</td>
+<td>Partidas de Cierre</td>
+<td>84</td>
+<td>7 partidas que dejan en cero las cuentas de resultado</td>
+</tr>
+<tr>
+<td>07_Balance_General</td>
+<td>Balance General</td>
+<td>51</td>
+<td>Activo = Pasivo + Patrimonio al 30/09/2027</td>
+</tr>
+<tr>
+<td>Maestro (además)</td>
+<td>Verificación</td>
+<td>20</td>
+<td>14 pruebas de que todo cuadra</td>
+</tr>
+</tbody>
+</table></div>
+<p>Todas las hojas usan el mismo encabezado: nombre de la empresa, nombre del reporte, período (01/10/2026 al 30/09/2027) y "Valores en USD". En <strong>Supuestos</strong> e <strong>Ingresos y Gastos</strong>, las celdas en azul son datos que se pueden cambiar; lo demás se calcula solo.</p>
+<h2 id="d-inventario">1. Inventario_Inicial_AutoloteRoyal_2026</h2>
+<h3>Hoja "Inventario Inicial" (4 secciones)</h3>
+<p><strong>A. Vehículos para la venta (10 unidades).</strong> Columnas: Código (VH-001 a VH-010), Vehículo, Año, Costo unitario, IVA 13 %, Total con IVA. El IVA es <code>costo × 0.13</code>.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Vehículo</th>
+<th>Año</th>
+<th>Costo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VH-001</td>
+<td>Toyota Corolla</td>
+<td>2021</td>
+<td><span class="dato" data-k="cv:VH-001:costo" data-d="0">$11,500</span></td>
+</tr>
+<tr>
+<td>VH-002</td>
+<td>Hyundai Elantra</td>
+<td>2022</td>
+<td><span class="dato" data-k="cv:VH-002:costo" data-d="0">$13,200</span></td>
+</tr>
+<tr>
+<td>VH-003</td>
+<td>Kia Sportage</td>
+<td>2020</td>
+<td><span class="dato" data-k="cv:VH-003:costo" data-d="0">$14,750</span></td>
+</tr>
+<tr>
+<td>VH-004</td>
+<td>Toyota RAV4</td>
+<td>2019</td>
+<td><span class="dato" data-k="cv:VH-004:costo" data-d="0">$16,000</span></td>
+</tr>
+<tr>
+<td>VH-005</td>
+<td>Hyundai Tucson</td>
+<td>2021</td>
+<td><span class="dato" data-k="cv:VH-005:costo" data-d="0">$18,500</span></td>
+</tr>
+<tr>
+<td>VH-006</td>
+<td>Mazda CX-5</td>
+<td>2022</td>
+<td><span class="dato" data-k="cv:VH-006:costo" data-d="0">$20,300</span></td>
+</tr>
+<tr>
+<td>VH-007</td>
+<td>Kia Rio</td>
+<td>2021</td>
+<td><span class="dato" data-k="cv:VH-007:costo" data-d="0">$12,800</span></td>
+</tr>
+<tr>
+<td>VH-008</td>
+<td>Toyota Yaris</td>
+<td>2022</td>
+<td><span class="dato" data-k="cv:VH-008:costo" data-d="0">$15,900</span></td>
+</tr>
+<tr>
+<td>VH-009</td>
+<td>Honda Civic</td>
+<td>2020</td>
+<td><span class="dato" data-k="cv:VH-009:costo" data-d="0">$17,400</span></td>
+</tr>
+<tr>
+<td>VH-010</td>
+<td>Toyota Hilux</td>
+<td>2021</td>
+<td><span class="dato" data-k="cv:VH-010:costo" data-d="0">$22,000</span></td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td></td>
+<td><strong><span class="dato" data-k="ii:vehiculos:subtotal" data-d="0">$162,350</span></strong> (+ IVA <span class="dato" data-k="ii:vehiculos:iva" data-d="2">$21,105.50</span> = <span class="dato" data-k="ii:vehiculos:total" data-d="2">$183,455.50</span>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>B. Activos, equipamiento y gastos de apertura.</strong> Unos 75 artículos con Código de cuenta, Categoría, Artículo, Cantidad, Costo unitario, Subtotal (<code>cantidad × costo</code>), IVA y Total. Ejemplos para mencionar: elevador hidráulico $4,500, grúa/camión $28,000, 8 cámaras CCTV, sistema POS, hidrolavadora del car wash, adecuación del piso de exhibición $5,000. El depósito en garantía (<span class="dato" data-k="bg:deposito-en-garantia" data-d="0">$3,000</span>) no lleva IVA.</p>
+<p><strong>C. Resumen por cuenta contable.</strong> Agrupa la sección B por código; esta es la base de las partidas 4 a 12 del diario.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Cuenta</th>
+<th>Subtotal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>120105</td>
+<td>Equipo de transporte</td>
+<td><span class="dato" data-k="bg:equipo-de-transporte" data-d="0">$29,800</span></td>
+</tr>
+<tr>
+<td>120104</td>
+<td>Herramientas y equipo de taller</td>
+<td><span class="dato" data-k="bg:herramientas-y-equipo-de-taller" data-d="0">$15,410</span></td>
+</tr>
+<tr>
+<td>120106</td>
+<td>Mejoras en propiedad arrendada</td>
+<td><span class="dato" data-k="bg:mejoras-en-propiedad-arrendada" data-d="0">$14,500</span></td>
+</tr>
+<tr>
+<td>120101</td>
+<td>Mobiliario y equipo de oficina</td>
+<td><span class="dato" data-k="bg:mobiliario-y-equipo-de-oficina" data-d="0">$12,530</span></td>
+</tr>
+<tr>
+<td>120102</td>
+<td>Equipo de computación y POS</td>
+<td><span class="dato" data-k="bg:equipo-de-computacion-y-pos" data-d="0">$9,930</span></td>
+</tr>
+<tr>
+<td>120103</td>
+<td>Equipo de seguridad</td>
+<td><span class="dato" data-k="bg:equipo-de-seguridad" data-d="0">$4,060</span></td>
+</tr>
+<tr>
+<td>420114</td>
+<td>Suministros (va a gasto, no a activo)</td>
+<td><span class="dato" data-k="er:suministros" data-d="0">$3,580</span></td>
+</tr>
+<tr>
+<td>120501</td>
+<td>Depósito en garantía</td>
+<td><span class="dato" data-k="bg:deposito-en-garantia" data-d="0">$3,000</span></td>
+</tr>
+<tr>
+<td>120301</td>
+<td>Gastos de organización</td>
+<td><span class="dato" data-k="bg:gastos-de-organizacion" data-d="0">$1,500</span></td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Total</strong></td>
+<td><strong><span class="dato" data-k="ii:activos:subtotal" data-d="0">$94,310</span></strong> (+ IVA <span class="dato" data-k="ii:activos:iva" data-d="2">$11,870.30</span>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>D. Inversión total de apertura:</strong> vehículos <span class="dato" data-k="ii:vehiculos:subtotal" data-d="0">$162,350</span> + activos <span class="dato" data-k="ii:activos:subtotal" data-d="0">$94,310</span> = <strong><span class="dato" data-k="ii:inversion:subtotal" data-d="0">$256,660</span></strong> sin IVA, <strong><span class="dato" data-k="ii:inversion:total" data-d="2">$289,635.80</span></strong> con IVA.</p>
+<h3>Hoja "Control Vehículos" (kardex por unidad)</h3>
+<p>Método de <strong>identificación específica</strong>: cada carro sale del inventario a su costo exacto. Una fila por carro (33 en total), con estas columnas:</p>
+<ul>
+<li>Código, Vehículo, Año, Fecha de compra, Costo sin IVA, IVA crédito fiscal.</li>
+<li>Mes de venta, Precio de venta (<code>costo × 1.25</code>, redondeado a <span class="dato" data-k="pv:3:aguinaldo-pagado" data-d="0">$100</span>), IVA débito fiscal, Utilidad bruta (<code>precio − costo</code>).</li>
+<li>Estado: "Vendido" o "En inventario".</li>
+</ul>
+<p>Ejemplo para leer en voz alta: VH-001 Toyota Corolla costó <span class="dato" data-k="cv:VH-001:costo" data-d="0">$11,500</span>, se vendió en noviembre 2026 a <span class="dato" data-k="cv:VH-001:precio" data-d="0">$14,400</span> y dejó <span class="dato" data-k="cv:VH-001:utilidad" data-d="0">$2,900</span> de utilidad.</p>
+<p>Abajo vienen dos resúmenes: las 4 compras del año (01/10, 15/01, 15/04 y 15/07) y las ventas por mes (unidades, costo, venta, IVA y utilidad). Al final quedan <strong>3 carros sin vender</strong>: VH-030 Isuzu D-Max (<span class="dato" data-k="cv:VH-030:costo" data-d="0">$20,600</span>), VH-032 Mitsubishi Montero Sport (<span class="dato" data-k="cv:VH-032:costo" data-d="0">$23,800</span>) y VH-033 Toyota Yaris (<span class="dato" data-k="cv:VH-033:costo" data-d="0">$13,900</span>) = <strong><span class="dato" data-k="bg:inventario-de-vehiculos" data-d="0">$58,300</span></strong>.</p>
+<h2 id="d-planilla">2. Planilla_AutoloteRoyal_2026</h2>
+<h3>Hoja "Planilla" (una planilla mensual, igual los 12 meses)</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>N°</th>
+<th>Empleado</th>
+<th>Cargo</th>
+<th>Bruto</th>
+<th>ISSS 3 %</th>
+<th>AFP 7.25 %</th>
+<th>ISR</th>
+<th>Líquido</th>
+<th>Costo empresa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Carlos Alberto Torres Hernández</td>
+<td>Asesor de ventas</td>
+<td><span class="dato" data-k="pl:1:salario-bruto" data-d="0">$600</span></td>
+<td><span class="dato" data-k="pl:1:isss-laboral-3" data-d="2">$18.00</span></td>
+<td><span class="dato" data-k="pl:1:afp-laboral-7-25" data-d="2">$43.50</span></td>
+<td><span class="dato" data-k="bg:diferencia-activo-pasivo-patrimonio" data-d="0">$0</span></td>
+<td><span class="dato" data-k="pl:1:base-isr" data-d="2">$538.50</span></td>
+<td><span class="dato" data-k="pl:1:costo-total-empresa" data-d="2">$697.50</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td>José Miguel Quineta Martínez</td>
+<td>Asesor de ventas</td>
+<td><span class="dato" data-k="pl:1:salario-bruto" data-d="0">$600</span></td>
+<td><span class="dato" data-k="pl:1:isss-laboral-3" data-d="2">$18.00</span></td>
+<td><span class="dato" data-k="pl:1:afp-laboral-7-25" data-d="2">$43.50</span></td>
+<td><span class="dato" data-k="bg:diferencia-activo-pasivo-patrimonio" data-d="0">$0</span></td>
+<td><span class="dato" data-k="pl:1:base-isr" data-d="2">$538.50</span></td>
+<td><span class="dato" data-k="pl:1:costo-total-empresa" data-d="2">$697.50</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Ricardo Antonio Hernández López</td>
+<td>Gerente General</td>
+<td><span class="dato" data-k="pl:3:salario-bruto" data-d="0">$1,000</span></td>
+<td><span class="dato" data-k="pl:3:isss-laboral-3" data-d="2">$30.00</span></td>
+<td><span class="dato" data-k="pl:3:afp-laboral-7-25" data-d="2">$72.50</span></td>
+<td><span class="dato" data-k="pl:3:isr-retenido" data-d="2">$60.45</span></td>
+<td><span class="dato" data-k="pl:3:salario-liquido" data-d="2">$837.05</span></td>
+<td><span class="dato" data-k="pl:3:costo-total-empresa" data-d="2">$1,162.50</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Juan Carlos Martínez Rivera</td>
+<td>Mecánico</td>
+<td><span class="dato" data-k="pl:4:salario-bruto" data-d="0">$700</span></td>
+<td><span class="dato" data-k="pl:4:isss-laboral-3" data-d="2">$21.00</span></td>
+<td><span class="dato" data-k="pl:4:afp-laboral-7-25" data-d="2">$50.75</span></td>
+<td><span class="dato" data-k="pl:4:isr-retenido" data-d="2">$25.50</span></td>
+<td><span class="dato" data-k="pl:4:salario-liquido" data-d="2">$602.75</span></td>
+<td><span class="dato" data-k="pl:4:costo-total-empresa" data-d="2">$813.75</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Luis Fernando García Pérez</td>
+<td>Car Wash</td>
+<td><span class="dato" data-k="pl:5:salario-bruto" data-d="2">$408.80</span></td>
+<td><span class="dato" data-k="pl:5:isss-laboral-3" data-d="2">$12.26</span></td>
+<td><span class="dato" data-k="pl:5:afp-laboral-7-25" data-d="2">$29.64</span></td>
+<td><span class="dato" data-k="bg:diferencia-activo-pasivo-patrimonio" data-d="0">$0</span></td>
+<td><span class="dato" data-k="pl:5:base-isr" data-d="2">$366.90</span></td>
+<td><span class="dato" data-k="pl:5:costo-total-empresa" data-d="2">$475.23</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Kevin Alexander Morales Díaz</td>
+<td>Car Wash</td>
+<td><span class="dato" data-k="pl:5:salario-bruto" data-d="2">$408.80</span></td>
+<td><span class="dato" data-k="pl:5:isss-laboral-3" data-d="2">$12.26</span></td>
+<td><span class="dato" data-k="pl:5:afp-laboral-7-25" data-d="2">$29.64</span></td>
+<td><span class="dato" data-k="bg:diferencia-activo-pasivo-patrimonio" data-d="0">$0</span></td>
+<td><span class="dato" data-k="pl:5:base-isr" data-d="2">$366.90</span></td>
+<td><span class="dato" data-k="pl:5:costo-total-empresa" data-d="2">$475.23</span></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Manuel Antonio Flores Cruz</td>
+<td>Chofer de grúa</td>
+<td><span class="dato" data-k="pl:7:salario-bruto" data-d="0">$550</span></td>
+<td><span class="dato" data-k="pl:7:isss-laboral-3" data-d="2">$16.50</span></td>
+<td><span class="dato" data-k="pl:7:afp-laboral-7-25" data-d="2">$39.88</span></td>
+<td><span class="dato" data-k="bg:diferencia-activo-pasivo-patrimonio" data-d="0">$0</span></td>
+<td><span class="dato" data-k="pl:7:base-isr" data-d="2">$493.62</span></td>
+<td><span class="dato" data-k="pl:7:costo-total-empresa" data-d="2">$639.38</span></td>
+</tr>
+<tr>
+<td>8</td>
+<td>María José Ramírez Gómez</td>
+<td>Personal de limpieza</td>
+<td><span class="dato" data-k="pl:5:salario-bruto" data-d="2">$408.80</span></td>
+<td><span class="dato" data-k="pl:5:isss-laboral-3" data-d="2">$12.26</span></td>
+<td><span class="dato" data-k="pl:5:afp-laboral-7-25" data-d="2">$29.64</span></td>
+<td><span class="dato" data-k="bg:diferencia-activo-pasivo-patrimonio" data-d="0">$0</span></td>
+<td><span class="dato" data-k="pl:5:base-isr" data-d="2">$366.90</span></td>
+<td><span class="dato" data-k="pl:5:costo-total-empresa" data-d="2">$475.23</span></td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Total mensual</strong></td>
+<td></td>
+<td><strong><span class="dato" data-k="er:indemnizaciones" data-d="2">$4,676.40</span></strong></td>
+<td><strong><span class="dato" data-k="bg:retencion-isss-laboral-por-pagar" data-d="2">$140.28</span></strong></td>
+<td><strong><span class="dato" data-k="bg:retencion-afp-laboral-por-pagar" data-d="2">$339.05</span></strong></td>
+<td><strong><span class="dato" data-k="bg:retencion-isr-por-pagar" data-d="2">$85.95</span></strong></td>
+<td><strong><span class="dato" data-k="pl:mensual:salario-liquido" data-d="2">$4,111.12</span></strong></td>
+<td><strong><span class="dato" data-k="pl:mensual:costo-total-empresa" data-d="2">$5,436.32</span></strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Cómo se calcula cada columna (explicar con el gerente):</p>
+<ol>
+<li><strong>ISSS laboral</strong> = bruto × 3 % (con techo de $1,000): <span class="dato" data-k="pl:3:salario-bruto" data-d="0">$1,000</span> × 3 % = <span class="dato" data-k="pl:3:isss-laboral-3" data-d="0">$30</span>.</li>
+<li><strong>AFP laboral</strong> = bruto × 7.25 %: <span class="dato" data-k="pl:3:afp-laboral-7-25" data-d="2">$72.50</span>.</li>
+<li><strong>Base ISR</strong> = bruto − ISSS − AFP: <span class="dato" data-k="pl:3:salario-bruto" data-d="0">$1,000</span> − 30 − 72.50 = <span class="dato" data-k="pl:3:base-isr" data-d="2">$897.50</span>.</li>
+<li><strong>ISR</strong> con la tabla de retención mensual. <span class="dato" data-k="pl:3:base-isr" data-d="2">$897.50</span> cae en el tramo III (de $895.25 a $2,038.10): (<span class="dato" data-k="pl:3:base-isr" data-d="2">$897.50</span> − $895.24) × 20 % + <span class="dato" data-k="pv:1:aguinaldo-pagado" data-d="0">$60</span> cuota fija = <strong><span class="dato" data-k="pl:3:isr-retenido" data-d="2">$60.45</span></strong>.</li>
+<li><strong>Líquido</strong> = base ISR − ISR: <span class="dato" data-k="pl:3:salario-liquido" data-d="2">$837.05</span>.</li>
+<li><strong>Costo empresa</strong> = bruto + ISSS patronal 7.5 % (<span class="dato" data-k="pl:3:isss-patronal-7-5" data-d="0">$75</span>) + AFP patronal 8.75 % (<span class="dato" data-k="pl:3:afp-patronal-8-75" data-d="2">$87.50</span>) = <span class="dato" data-k="pl:3:costo-total-empresa" data-d="2">$1,162.50</span>.</li>
+</ol>
+<p>Los que ganan menos de $550 de base quedan en el tramo I (exento) y no se les retiene renta. Abajo está el <strong>total anual × 12</strong>: sueldos <span class="dato" data-k="er:sueldos-y-salarios" data-d="2">$56,116.80</span> y costo total <span class="dato" data-k="pl:anual:costo-total-empresa" data-d="2">$65,235.84</span>.</p>
+<h3>Hoja "Provisiones" (prestaciones, depreciación y amortización)</h3>
+<p><strong>Prestaciones por empleado.</strong> Columnas: Empleado, Cargo, Salario mensual, Vacaciones, Aguinaldo pagado 12/12/2026, Aguinaldo por pagar al 30/09/2027, Indemnización.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Prestación</th>
+<th>Fórmula (salario diario = mensual ÷ 30)</th>
+<th>Ejemplo gerente</th>
+<th>Total 8 empleados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vacaciones</td>
+<td>15 días × diario × 1.30</td>
+<td><span class="dato" data-k="pv:3:vacaciones" data-d="0">$650</span></td>
+<td><span class="dato" data-k="er:vacaciones" data-d="2">$3,039.66</span></td>
+</tr>
+<tr>
+<td>Aguinaldo pagado en diciembre</td>
+<td>15 días × diario × 73 ÷ 365</td>
+<td><span class="dato" data-k="pv:3:aguinaldo-pagado" data-d="0">$100</span></td>
+<td><span class="dato" data-k="pv:total:aguinaldo-pagado" data-d="2">$467.64</span></td>
+</tr>
+<tr>
+<td>Aguinaldo por pagar</td>
+<td>15 días × diario × 292 ÷ 365</td>
+<td><span class="dato" data-k="pv:3:aguinaldo-por-pagar" data-d="0">$400</span></td>
+<td><span class="dato" data-k="bg:provision-de-aguinaldo-por-pagar" data-d="2">$1,870.56</span></td>
+</tr>
+<tr>
+<td>Indemnización</td>
+<td>30 días × diario (un año)</td>
+<td><span class="dato" data-k="pl:3:salario-bruto" data-d="0">$1,000</span></td>
+<td><span class="dato" data-k="er:indemnizaciones" data-d="2">$4,676.40</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>El aguinaldo se divide porque la empresa abrió el 01/10/2026: del 01/10 al 12/12 son 73 días (se paga el 12 de diciembre) y del 13/12/2026 al 30/09/2027 son 292 días (se provisiona y se paga en diciembre 2027).</p>
+<p><strong>Depreciación y amortización.</strong> Columnas: Cuenta, Código, Costo, Tasa anual, Meses de uso (12), Gasto del período = <code>costo × tasa × meses ÷ 12</code>.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Cuenta</th>
+<th>Costo</th>
+<th>Tasa</th>
+<th>Gasto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Herramientas y equipo de taller</td>
+<td><span class="dato" data-k="bg:herramientas-y-equipo-de-taller" data-d="0">$15,410</span></td>
+<td>50 %</td>
+<td><span class="dato" data-k="pv:dep:120104:gasto" data-d="0">$7,705</span></td>
+</tr>
+<tr>
+<td>Equipo de transporte</td>
+<td><span class="dato" data-k="bg:equipo-de-transporte" data-d="0">$29,800</span></td>
+<td>25 %</td>
+<td><span class="dato" data-k="pv:dep:120105:gasto" data-d="0">$7,450</span></td>
+</tr>
+<tr>
+<td>Mobiliario y equipo de oficina</td>
+<td><span class="dato" data-k="bg:mobiliario-y-equipo-de-oficina" data-d="0">$12,530</span></td>
+<td>50 %</td>
+<td><span class="dato" data-k="pv:dep:120101:gasto" data-d="0">$6,265</span></td>
+</tr>
+<tr>
+<td>Equipo de computación y POS</td>
+<td><span class="dato" data-k="bg:equipo-de-computacion-y-pos" data-d="0">$9,930</span></td>
+<td>50 %</td>
+<td><span class="dato" data-k="pv:dep:120102:gasto" data-d="0">$4,965</span></td>
+</tr>
+<tr>
+<td>Equipo de seguridad</td>
+<td><span class="dato" data-k="bg:equipo-de-seguridad" data-d="0">$4,060</span></td>
+<td>50 %</td>
+<td><span class="dato" data-k="pv:dep:120103:gasto" data-d="0">$2,030</span></td>
+</tr>
+<tr>
+<td>Mejoras en propiedad arrendada</td>
+<td><span class="dato" data-k="bg:mejoras-en-propiedad-arrendada" data-d="0">$14,500</span></td>
+<td>10 %</td>
+<td><span class="dato" data-k="pv:dep:120106:gasto" data-d="0">$1,450</span></td>
+</tr>
+<tr>
+<td><strong>Total depreciación</strong></td>
+<td></td>
+<td></td>
+<td><strong><span class="dato" data-k="er:depreciacion" data-d="0">$29,865</span></strong></td>
+</tr>
+<tr>
+<td>Gastos de organización (amortización)</td>
+<td><span class="dato" data-k="bg:gastos-de-organizacion" data-d="0">$1,500</span></td>
+<td>20 %</td>
+<td><span class="dato" data-k="er:amortizacion" data-d="0">$300</span></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d-diario">3. Libro_Diario_AutoloteRoyal_2026</h2>
+<h3>Hoja "Supuestos"</h3>
+<p>Tres tablas: parámetros (cada uno con su base legal), la tabla de retención de ISR y las tasas de depreciación. Lo que hay que señalar:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Parámetro</th>
+<th>Valor</th>
+<th>Base legal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IVA</td>
+<td>13 %</td>
+<td>Ley de IVA, Art. 54</td>
+</tr>
+<tr>
+<td>Pago a cuenta</td>
+<td>1.75 % de ingresos brutos</td>
+<td>Código Tributario, Art. 151</td>
+</tr>
+<tr>
+<td>ISR sociedad</td>
+<td>30 % (ingresos &gt; $150,000)</td>
+<td>LISR, Art. 41</td>
+</tr>
+<tr>
+<td>Reserva legal</td>
+<td>7 % de la utilidad, hasta 1/5 del capital</td>
+<td>Código de Comercio, Art. 123</td>
+</tr>
+<tr>
+<td>Aguinaldo</td>
+<td>15 días (1 a 3 años de servicio)</td>
+<td>Código de Trabajo, Art. 198</td>
+</tr>
+<tr>
+<td>Vacaciones</td>
+<td>15 días + 30 %</td>
+<td>Código de Trabajo, Art. 177</td>
+</tr>
+<tr>
+<td>Indemnización</td>
+<td>30 días por año</td>
+<td>Código de Trabajo, Art. 58</td>
+</tr>
+<tr>
+<td>Margen de venta</td>
+<td>25 % sobre costo</td>
+<td>Política de la empresa</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tabla de ISR mensual: tramo I hasta $550 exento; II hasta $895.24 al 10 % + $17.67; III hasta $2,038.10 al 20 % + <span class="dato" data-k="pv:1:aguinaldo-pagado" data-d="0">$60</span>; IV arriba al 30 % + $288.57.</p>
+<h3>Hoja "Catálogo"</h3>
+<p>Unas 50 cuentas con Código, Cuenta, Grupo y Saldo normal (deudor/acreedor). El código de 6 dígitos se lee así: <strong>1</strong> Activo → <strong>11</strong> Activo corriente → <strong>1101</strong> Efectivo → <strong>110102</strong> Bancos. Ejemplos: 110301 Inventario de vehículos, 210501 IVA débito fiscal, 310101 Capital social, 410101 Costo de venta, 510101 Ventas de vehículos, 610101 Pérdidas y ganancias.</p>
+<h3>Hoja "Ingresos y Gastos"</h3>
+<p>Una fila por mes (octubre 2026 a septiembre 2027) y una fila de total. Es la fuente de las partidas de ingresos y gastos.</p>
+<ul>
+<li><strong>Ingresos:</strong> Ventas de vehículos (vienen de Control Vehículos), Servicios de taller y car wash (<span class="dato" data-k="ig:10-2026:ingresos-brutos" data-d="0">$2,800</span> a <span class="dato" data-k="ig:09-2027:servicios-taller-y-car-wash" data-d="0">$4,200</span> por mes), Ingresos brutos, IVA débito, Pago a cuenta 1.75 %.</li>
+<li><strong>Gastos fijos por mes:</strong> alquiler <span class="dato" data-k="ig:10-2026:alquiler-del-local" data-d="0">$1,500</span>, energía <span class="dato" data-k="ig:01-2027:energia-electrica" data-d="0">$420</span>, agua <span class="dato" data-k="ig:01-2027:agua-potable" data-d="0">$90</span>, internet <span class="dato" data-k="ig:01-2027:internet-y-telefonia" data-d="0">$120</span>, publicidad <span class="dato" data-k="ig:01-2027:publicidad" data-d="0">$350</span>, combustible <span class="dato" data-k="ig:01-2027:combustible" data-d="0">$280</span>, mantenimiento <span class="dato" data-k="ig:01-2027:mantenimiento" data-d="0">$150</span> = <span class="dato" data-k="ig:01-2027:total-gastos" data-d="0">$2,910</span>.</li>
+<li><strong>IVA crédito:</strong> la fila de arriba dice SI/NO si el gasto lleva IVA. El agua no lleva, por eso el IVA es $2,820 × 13 % = <span class="dato" data-k="ig:01-2027:iva-credito-fiscal-gastos" data-d="2">$366.60</span> al mes.</li>
+</ul>
+<p>Totales del año: ingresos <span class="dato" data-k="er:total-ingresos" data-d="0">$687,100</span>, IVA débito <span class="dato" data-k="aj:7" data-d="0">$89,323</span>, pago a cuenta <span class="dato" data-k="ig:total:pago-a-cuenta-1-75" data-d="2">$12,024.25</span>, gastos <span class="dato" data-k="ig:total:total-gastos" data-d="0">$34,920</span>.</p>
+<h3>Hoja "Libro Diario" (74 partidas, 696 filas)</h3>
+<p>Columnas: Fecha, Detalle, Código, Parcial, Debe, Haber, Operación y <strong>Cuadre (D − H)</strong>, que debe dar 0 en cada partida. Cada partida termina con su "V/" que explica la operación. Las cuentas del Haber van con sangría, y la columna Parcial detalla, por ejemplo, qué carro va en cada compra o venta.</p>
+<p>Cómo están ordenadas las 74 partidas:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Partidas</th>
+<th>Fecha</th>
+<th>Qué registran</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>01/10/2026</td>
+<td>Aporte de capital: Bancos a Capital social <span class="dato" data-k="bg:capital-social" data-d="0">$530,000</span></td>
+</tr>
+<tr>
+<td>2</td>
+<td>01/10/2026</td>
+<td>Fondo de caja chica <span class="dato" data-k="bg:caja-chica" data-d="0">$300</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>01/10/2026</td>
+<td>Compra de los 10 vehículos (<span class="dato" data-k="ii:vehiculos:subtotal" data-d="0">$162,350</span> + IVA)</td>
+</tr>
+<tr>
+<td>4 a 12</td>
+<td>01/10/2026</td>
+<td>Compra de activos de apertura, una partida por cuenta</td>
+</tr>
+<tr>
+<td>Cada fin de mes</td>
+<td>31/10/2026 a 30/09/2027</td>
+<td>Ingresos del mes, Costo de ventas (si hubo ventas), Gastos operativos, Planilla</td>
+</tr>
+<tr>
+<td>Día 10 de cada mes</td>
+<td>10/11/2026 a 10/09/2027</td>
+<td>Pago de ISSS, AFP y F-14 (ISR retenido + pago a cuenta) del mes anterior</td>
+</tr>
+<tr>
+<td>22</td>
+<td>12/12/2026</td>
+<td>Pago del aguinaldo proporcional <span class="dato" data-k="pv:total:aguinaldo-pagado" data-d="2">$467.64</span></td>
+</tr>
+<tr>
+<td>28, 44, 60</td>
+<td>15/01, 15/04 y 15/07/2027</td>
+<td>Compras de reabastecimiento (8, 8 y 7 vehículos)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ejemplo para mostrar (partida 17, ingresos de noviembre): cargo Bancos $37,968; abono Ventas <span class="dato" data-k="cv:mes-11-2026:ventas" data-d="0">$30,400</span>, Servicios <span class="dato" data-k="ig:11-2026:servicios-taller-y-car-wash" data-d="0">$3,200</span> e IVA débito <span class="dato" data-k="ig:11-2026:iva-debito-fiscal" data-d="0">$4,368</span>. Enseguida la partida 18 saca del inventario el costo de los 2 carros vendidos (Corolla <span class="dato" data-k="cv:VH-001:costo" data-d="0">$11,500</span> + Kia Rio <span class="dato" data-k="cv:VH-007:costo" data-d="0">$12,800</span> = <span class="dato" data-k="cv:mes-11-2026:costo" data-d="0">$24,300</span>).</p>
+<h2 id="d-mayor">4. 01_Libro_Mayor y 02_Balance_de_Comprobacion</h2>
+<h3>Libro Mayor (35 cuentas, antes de ajustes)</h3>
+<p>Cada cuenta es un bloque con su encabezado ("CUENTA: Bancos · Código: 110102 · Saldo normal: deudor") y estas columnas: Fecha, Partida (número del diario), Concepto, Debe, Haber y <strong>Saldo acumulado</strong>. Al final de cada bloque va la fila "SUMAS / SALDO".</p>
+<p>Ejemplo para mostrar, las primeras líneas de Bancos:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Partida</th>
+<th>Concepto</th>
+<th>Debe</th>
+<th>Haber</th>
+<th>Saldo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01/10/2026</td>
+<td>1</td>
+<td>Aporte inicial de capital</td>
+<td><span class="dato" data-k="bg:capital-social" data-d="2">$530,000.00</span></td>
+<td></td>
+<td><span class="dato" data-k="bg:capital-social" data-d="2">$530,000.00</span></td>
+</tr>
+<tr>
+<td>01/10/2026</td>
+<td>2</td>
+<td>Fondo de caja chica</td>
+<td></td>
+<td><span class="dato" data-k="er:amortizacion" data-d="2">$300.00</span></td>
+<td>$529,700.00</td>
+</tr>
+<tr>
+<td>01/10/2026</td>
+<td>3</td>
+<td>Compra del inventario inicial</td>
+<td></td>
+<td><span class="dato" data-k="ii:vehiculos:total" data-d="2">$183,455.50</span></td>
+<td>$346,244.50</td>
+</tr>
+<tr>
+<td>01/10/2026</td>
+<td>4 a 12</td>
+<td>Activos de apertura</td>
+<td></td>
+<td>(varias)</td>
+<td>$240,064.20</td>
+</tr>
+<tr>
+<td>31/10/2026</td>
+<td>13</td>
+<td>Ingresos de octubre</td>
+<td>$3,164.00</td>
+<td></td>
+<td>$243,228.20</td>
+</tr>
+</tbody>
+</table></div>
+<p>Si señalan una cuenta deudora, el saldo sube con el Debe; si es acreedora (Capital, Ventas, IVA débito), sube con el Haber.</p>
+<h3>Balance de Comprobación</h3>
+<p>Una fila por cada una de las 35 cuentas. Columnas: Código, Cuenta, Sumas Debe, Sumas Haber, Saldo deudor, Saldo acreedor.</p>
+<ul>
+<li><strong>Sumas iguales:</strong> <span class="dato" data-k="ld:debe" data-d="2">$2,702,859.18</span> = <span class="dato" data-k="ld:debe" data-d="2">$2,702,859.18</span> (todo lo cargado y abonado en el diario).</li>
+<li><strong>Saldos iguales:</strong> <span class="dato" data-k="bc:saldos-deudor" data-d="2">$1,307,748.20</span> = <span class="dato" data-k="bc:saldos-deudor" data-d="2">$1,307,748.20</span>.</li>
+</ul>
+<p>Cuentas que conviene señalar porque todavía no están ajustadas:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Cuenta</th>
+<th>Saldo antes de ajustes</th>
+<th>Por qué va a cambiar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IVA crédito fiscal</td>
+<td><span class="dato" data-k="bc:110401:deudor" data-d="0">$90,610</span> deudor</td>
+<td>Se compensa con el débito en el ajuste 7</td>
+</tr>
+<tr>
+<td>IVA débito fiscal</td>
+<td><span class="dato" data-k="aj:7" data-d="0">$89,323</span> acreedor</td>
+<td>Mismo ajuste 7</td>
+</tr>
+<tr>
+<td>Pago a cuenta del ISR</td>
+<td><span class="dato" data-k="bc:110501:deudor" data-d="2">$10,615.50</span> deudor</td>
+<td>Falta septiembre (ajuste 6)</td>
+</tr>
+<tr>
+<td>Aguinaldos</td>
+<td><span class="dato" data-k="pv:total:aguinaldo-pagado" data-d="2">$467.64</span></td>
+<td>Falta la provisión (ajuste 2)</td>
+</tr>
+</tbody>
+</table></div>
+<p>No aparecen todavía Vacaciones, Indemnizaciones, Depreciación ni Amortización: entran con los ajustes.</p>
+<h2 id="d-ajustes">5. 03_Partidas_de_Ajuste y 04_Balance_Ajustado</h2>
+<h3>Partidas de Ajuste (partidas 75 a 81, todas al 30/09/2027)</h3>
+<p>Mismas columnas que el diario (Fecha, Detalle, Código, Parcial, Debe, Haber, Operación, Cuadre). La columna <strong>Parcial</strong> desglosa cada ajuste por empleado o por activo, así se ve de dónde sale el total.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Ajuste</th>
+<th>Cargo (código)</th>
+<th>Abono (código)</th>
+<th>Monto</th>
+<th>Desglose en la columna Parcial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Vacaciones</td>
+<td>420104</td>
+<td>210401</td>
+<td><span class="dato" data-k="er:vacaciones" data-d="2">$3,039.66</span></td>
+<td>8 empleados (gerente <span class="dato" data-k="pv:3:vacaciones" data-d="0">$650</span>, asesor <span class="dato" data-k="pv:1:vacaciones" data-d="0">$390</span>...)</td>
+</tr>
+<tr>
+<td>2 Aguinaldo 292 días</td>
+<td>420105</td>
+<td>210402</td>
+<td><span class="dato" data-k="bg:provision-de-aguinaldo-por-pagar" data-d="2">$1,870.56</span></td>
+<td>8 empleados (gerente <span class="dato" data-k="pv:3:aguinaldo-por-pagar" data-d="0">$400</span>, asesor <span class="dato" data-k="pv:1:aguinaldo-por-pagar" data-d="0">$240</span>...)</td>
+</tr>
+<tr>
+<td>3 Indemnización</td>
+<td>420106</td>
+<td>220101</td>
+<td><span class="dato" data-k="er:indemnizaciones" data-d="2">$4,676.40</span></td>
+<td>8 empleados (un salario cada uno)</td>
+</tr>
+<tr>
+<td>4 Depreciación</td>
+<td>420115</td>
+<td>120201</td>
+<td><span class="dato" data-k="er:depreciacion" data-d="2">$29,865.00</span></td>
+<td>6 activos (taller <span class="dato" data-k="pv:dep:120104:gasto" data-d="0">$7,705</span>, transporte <span class="dato" data-k="pv:dep:120105:gasto" data-d="0">$7,450</span>...)</td>
+</tr>
+<tr>
+<td>5 Amortización</td>
+<td>420116</td>
+<td>120401</td>
+<td><span class="dato" data-k="er:amortizacion" data-d="2">$300.00</span></td>
+<td>Gastos de organización</td>
+</tr>
+<tr>
+<td>6 Pago a cuenta de septiembre</td>
+<td>110501</td>
+<td>210601</td>
+<td><span class="dato" data-k="bg:pago-a-cuenta-por-pagar" data-d="2">$1,408.75</span></td>
+<td>1.75 % × <span class="dato" data-k="ig:09-2027:ingresos-brutos" data-d="0">$80,500</span> de ingresos de septiembre</td>
+</tr>
+<tr>
+<td>7 Liquidación de IVA</td>
+<td>210501</td>
+<td>110401</td>
+<td><span class="dato" data-k="aj:7" data-d="2">$89,323.00</span></td>
+<td>Débito contra crédito; IVA por pagar <span class="dato" data-k="bg:diferencia-activo-pasivo-patrimonio" data-d="0">$0</span></td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td></td>
+<td><strong><span class="dato" data-k="aj:total" data-d="2">$130,483.37</span></strong></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Por qué el ajuste 6: el pago a cuenta de septiembre se declara en octubre, pero el ingreso es de septiembre; se registra en el año que corresponde.</p>
+<h3>Balance Ajustado (46 cuentas)</h3>
+<p>Columnas en tres pares: <strong>Comprobación</strong> (deudor/acreedor), <strong>Ajustes</strong> (Debe/Haber) y <strong>Ajustado</strong> (deudor/acreedor). El saldo ajustado de cada cuenta es <code>saldo de comprobación + ajustes</code>.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Par de columnas</th>
+<th>Total que cuadra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Comprobación</td>
+<td><span class="dato" data-k="bc:saldos-deudor" data-d="2">$1,307,748.20</span></td>
+</tr>
+<tr>
+<td>Ajustes</td>
+<td><span class="dato" data-k="aj:total" data-d="2">$130,483.37</span></td>
+</tr>
+<tr>
+<td>Ajustado</td>
+<td><span class="dato" data-k="ba:ajustado" data-d="2">$1,259,585.57</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Si preguntan por qué el ajustado es menor que el de comprobación: los ajustes 1 al 6 agregan <span class="dato" data-k="dv:ajustes-saldos-nuevos" data-d="2">$41,160.37</span> de saldos nuevos, pero el ajuste 7 cancela <span class="dato" data-k="aj:7" data-d="0">$89,323</span> de IVA de los dos lados. <span class="dato" data-k="bc:saldos-deudor" data-d="2">$1,307,748.20</span> + <span class="dato" data-k="dv:ajustes-saldos-nuevos" data-d="2">$41,160.37</span> − <span class="dato" data-k="aj:7" data-d="0">$89,323</span> = <span class="dato" data-k="ba:ajustado" data-d="2">$1,259,585.57</span>.</p>
+<p>Aparecen 11 cuentas nuevas respecto a la comprobación: gastos de vacaciones, indemnización, depreciación y amortización, sus cuentas acumuladas o provisiones, pago a cuenta por pagar e IVA por pagar.</p>
+<h2 id="d-resultados">6. 05_Estado_de_Resultados</h2>
+<p>Formato vertical, del 01/10/2026 al 30/09/2027. Todos los montos salen del Balance Ajustado. Orden de lectura:</p>
+<ol>
+<li><strong>Ingresos de operación:</strong> ventas <span class="dato" data-k="er:ventas-de-vehiculos" data-d="0">$643,000</span> + servicios <span class="dato" data-k="er:ingresos-por-servicios-de-taller-y-car-wash" data-d="0">$44,100</span> = <span class="dato" data-k="er:total-ingresos" data-d="0">$687,100</span>.</li>
+<li><strong>Costo de venta:</strong> <span class="dato" data-k="er:costo-de-venta-de-vehiculos" data-d="0">$513,550</span> (costo de los 30 carros vendidos). Utilidad bruta <span class="dato" data-k="er:utilidad-bruta" data-d="0">$173,550</span>.</li>
+<li><strong>Gastos de operación:</strong> 16 cuentas, total <span class="dato" data-k="er:total-gastos-de-operacion" data-d="2">$143,955.10</span>.</li>
+<li><strong>Utilidad antes de reserva e ISR:</strong> <span class="dato" data-k="er:utilidad-antes-de-reserva-legal-e-impuesto-sobre-la-renta" data-d="2">$29,594.90</span>.</li>
+<li><strong>Reserva legal 7 %:</strong> <span class="dato" data-k="er:reserva-legal-7" data-d="2">$2,071.64</span>.</li>
+<li><strong>ISR 30 %</strong> sobre <span class="dato" data-k="er:utilidad-antes-de-impuesto-sobre-la-renta" data-d="2">$27,523.26</span>: <span class="dato" data-k="er:impuesto-sobre-la-renta-30" data-d="2">$8,256.98</span>.</li>
+<li><strong>Utilidad neta:</strong> <span class="dato" data-k="er:utilidad-neta-del-ejercicio" data-d="2">$19,266.28</span>.</li>
+</ol>
+<p>Detalle de los 16 gastos, de mayor a menor:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Gasto</th>
+<th>Monto</th>
+<th>De dónde sale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sueldos y salarios</td>
+<td><span class="dato" data-k="er:sueldos-y-salarios" data-d="2">$56,116.80</span></td>
+<td>Planilla × 12</td>
+</tr>
+<tr>
+<td>Depreciación</td>
+<td><span class="dato" data-k="er:depreciacion" data-d="2">$29,865.00</span></td>
+<td>Provisiones / ajuste 4</td>
+</tr>
+<tr>
+<td>Alquiler del local</td>
+<td><span class="dato" data-k="er:alquiler-del-local" data-d="2">$18,000.00</span></td>
+<td>Ingresos y Gastos (<span class="dato" data-k="ig:10-2026:alquiler-del-local" data-d="0">$1,500</span> × 12)</td>
+</tr>
+<tr>
+<td>Energía eléctrica</td>
+<td><span class="dato" data-k="er:energia-electrica" data-d="2">$5,040.00</span></td>
+<td>Ingresos y Gastos</td>
+</tr>
+<tr>
+<td>Cuota patronal AFP</td>
+<td><span class="dato" data-k="er:cuota-patronal-afp" data-d="2">$4,910.28</span></td>
+<td>Planilla × 12</td>
+</tr>
+<tr>
+<td>Indemnizaciones</td>
+<td><span class="dato" data-k="er:indemnizaciones" data-d="2">$4,676.40</span></td>
+<td>Ajuste 3</td>
+</tr>
+<tr>
+<td>Cuota patronal ISSS</td>
+<td><span class="dato" data-k="er:cuota-patronal-isss" data-d="2">$4,208.76</span></td>
+<td>Planilla × 12</td>
+</tr>
+<tr>
+<td>Publicidad</td>
+<td><span class="dato" data-k="er:publicidad" data-d="2">$4,200.00</span></td>
+<td>Ingresos y Gastos</td>
+</tr>
+<tr>
+<td>Suministros</td>
+<td><span class="dato" data-k="er:suministros" data-d="2">$3,580.00</span></td>
+<td>Inventario Inicial, sección C</td>
+</tr>
+<tr>
+<td>Combustible</td>
+<td><span class="dato" data-k="er:combustible" data-d="2">$3,360.00</span></td>
+<td>Ingresos y Gastos</td>
+</tr>
+<tr>
+<td>Vacaciones</td>
+<td><span class="dato" data-k="er:vacaciones" data-d="2">$3,039.66</span></td>
+<td>Ajuste 1</td>
+</tr>
+<tr>
+<td>Aguinaldos</td>
+<td><span class="dato" data-k="er:aguinaldos" data-d="2">$2,338.20</span></td>
+<td><span class="dato" data-k="pv:total:aguinaldo-pagado" data-d="2">$467.64</span> pagado + <span class="dato" data-k="bg:provision-de-aguinaldo-por-pagar" data-d="2">$1,870.56</span> ajuste 2</td>
+</tr>
+<tr>
+<td>Mantenimiento</td>
+<td><span class="dato" data-k="er:mantenimiento" data-d="2">$1,800.00</span></td>
+<td>Ingresos y Gastos</td>
+</tr>
+<tr>
+<td>Internet y telefonía</td>
+<td><span class="dato" data-k="er:internet-y-telefonia" data-d="2">$1,440.00</span></td>
+<td>Ingresos y Gastos</td>
+</tr>
+<tr>
+<td>Agua potable</td>
+<td><span class="dato" data-k="er:agua-potable" data-d="2">$1,080.00</span></td>
+<td>Ingresos y Gastos</td>
+</tr>
+<tr>
+<td>Amortización</td>
+<td><span class="dato" data-k="er:amortizacion" data-d="2">$300.00</span></td>
+<td>Ajuste 5</td>
+</tr>
+</tbody>
+</table></div>
+<p>Al pie del reporte hay dos notas: todos los gastos se consideran deducibles, y el ISR se compensa con el pago a cuenta (cierre 5).</p>
+<h2 id="d-cierre">7. 06_Partidas_de_Cierre, 07_Balance_General y Verificación</h2>
+<h3>Partidas de Cierre (partidas 82 a 88)</h3>
+<p>Mismo formato que el diario. Total <strong><span class="dato" data-k="ci:total" data-d="2">$1,976,280.47</span></strong> en Debe y Haber. Se usa la cuenta liquidadora <strong>610101 Pérdidas y ganancias</strong>:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Cierre</th>
+<th>Cargo</th>
+<th>Abono</th>
+<th>Monto</th>
+<th>Saldo de Pérdidas y ganancias después</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Ingresos</td>
+<td>Ventas y Servicios</td>
+<td>Pérdidas y ganancias</td>
+<td><span class="dato" data-k="er:total-ingresos" data-d="2">$687,100.00</span></td>
+<td><span class="dato" data-k="er:total-ingresos" data-d="2">$687,100.00</span> acreedor</td>
+</tr>
+<tr>
+<td>2 Costos y gastos</td>
+<td>Pérdidas y ganancias</td>
+<td>17 cuentas de costo y gasto</td>
+<td><span class="dato" data-k="ci:2" data-d="2">$657,505.10</span></td>
+<td><span class="dato" data-k="er:utilidad-antes-de-reserva-legal-e-impuesto-sobre-la-renta" data-d="2">$29,594.90</span></td>
+</tr>
+<tr>
+<td>3 Reserva legal</td>
+<td>Pérdidas y ganancias</td>
+<td>Reserva legal (310201)</td>
+<td><span class="dato" data-k="er:reserva-legal-7" data-d="2">$2,071.64</span></td>
+<td><span class="dato" data-k="er:utilidad-antes-de-impuesto-sobre-la-renta" data-d="2">$27,523.26</span></td>
+</tr>
+<tr>
+<td>4 ISR</td>
+<td>Pérdidas y ganancias</td>
+<td>ISR por pagar (210602)</td>
+<td><span class="dato" data-k="er:impuesto-sobre-la-renta-30" data-d="2">$8,256.98</span></td>
+<td><span class="dato" data-k="er:utilidad-neta-del-ejercicio" data-d="2">$19,266.28</span></td>
+</tr>
+<tr>
+<td>5 Compensación</td>
+<td>ISR por pagar</td>
+<td>Pago a cuenta del ISR (110501)</td>
+<td><span class="dato" data-k="er:impuesto-sobre-la-renta-30" data-d="2">$8,256.98</span></td>
+<td>sin cambio</td>
+</tr>
+<tr>
+<td>6 Utilidad</td>
+<td>Pérdidas y ganancias</td>
+<td>Utilidad del ejercicio (310301)</td>
+<td><span class="dato" data-k="er:utilidad-neta-del-ejercicio" data-d="2">$19,266.28</span></td>
+<td><strong><span class="dato" data-k="bg:diferencia-activo-pasivo-patrimonio" data-d="0">$0</span></strong></td>
+</tr>
+<tr>
+<td>7 Cuentas de balance</td>
+<td>Pasivos, patrimonio y cuentas acumuladas</td>
+<td>Activos</td>
+<td><span class="dato" data-k="bg:total-activo" data-d="2">$563,658.49</span> + $30,165</td>
+<td>todo en cero</td>
+</tr>
+</tbody>
+</table></div>
+<p>El cierre 7 se reabre el 01/10/2027 como partida de apertura del siguiente año. El pago a cuenta del año fue <span class="dato" data-k="ig:total:pago-a-cuenta-1-75" data-d="2">$12,024.25</span>; menos el ISR de <span class="dato" data-k="er:impuesto-sobre-la-renta-30" data-d="2">$8,256.98</span>, quedan <strong><span class="dato" data-k="bg:pago-a-cuenta-del-isr-excedente-a-favor" data-d="2">$3,767.27</span> a favor</strong>.</p>
+<h3>Balance General al 30/09/2027</h3>
+<p>Va en este orden:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Cuentas</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Activo corriente</td>
+<td>Caja chica <span class="dato" data-k="bg:caja-chica" data-d="0">$300</span>, Bancos <span class="dato" data-k="bg:bancos" data-d="2">$439,439.22</span>, Inventario <span class="dato" data-k="bg:inventario-de-vehiculos" data-d="0">$58,300</span>, IVA crédito remanente <span class="dato" data-k="bg:iva-credito-fiscal-remanente" data-d="0">$1,287</span>, Pago a cuenta a favor <span class="dato" data-k="bg:pago-a-cuenta-del-isr-excedente-a-favor" data-d="2">$3,767.27</span></td>
+<td><span class="dato" data-k="bg:total-activo-corriente" data-d="2">$503,093.49</span></td>
+</tr>
+<tr>
+<td>Activo no corriente</td>
+<td>6 activos fijos <span class="dato" data-k="dv:activo-fijo-bruto" data-d="0">$86,230</span> − depreciación <span class="dato" data-k="er:depreciacion" data-d="0">$29,865</span>; gastos de organización <span class="dato" data-k="bg:gastos-de-organizacion" data-d="0">$1,500</span> − amortización <span class="dato" data-k="er:amortizacion" data-d="0">$300</span>; depósito <span class="dato" data-k="bg:deposito-en-garantia" data-d="0">$3,000</span></td>
+<td><span class="dato" data-k="bg:total-activo-no-corriente" data-d="2">$60,565.00</span></td>
+</tr>
+<tr>
+<td><strong>Total activo</strong></td>
+<td></td>
+<td><strong><span class="dato" data-k="bg:total-activo" data-d="2">$563,658.49</span></strong></td>
+</tr>
+<tr>
+<td>Pasivo corriente</td>
+<td>Retenciones ISSS, AFP e ISR, cuotas patronales, vacaciones, aguinaldo, pago a cuenta de septiembre (lo de septiembre se paga en octubre)</td>
+<td><span class="dato" data-k="bg:total-pasivo-corriente" data-d="2">$7,644.17</span></td>
+</tr>
+<tr>
+<td>Pasivo no corriente</td>
+<td>Provisión para indemnizaciones</td>
+<td><span class="dato" data-k="er:indemnizaciones" data-d="2">$4,676.40</span></td>
+</tr>
+<tr>
+<td>Patrimonio</td>
+<td>Capital <span class="dato" data-k="bg:capital-social" data-d="0">$530,000</span> + Reserva <span class="dato" data-k="er:reserva-legal-7" data-d="2">$2,071.64</span> + Utilidad <span class="dato" data-k="er:utilidad-neta-del-ejercicio" data-d="2">$19,266.28</span></td>
+<td><span class="dato" data-k="bg:total-patrimonio" data-d="2">$551,337.92</span></td>
+</tr>
+<tr>
+<td><strong>Pasivo + Patrimonio</strong></td>
+<td></td>
+<td><strong><span class="dato" data-k="bg:total-activo" data-d="2">$563,658.49</span></strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>La última fila del reporte es "Diferencia (Activo − Pasivo − Patrimonio) = 0".</p>
+<h3>Hoja "Verificación" (solo en el maestro)</h3>
+<p>Tres columnas: Comprobación, Valor y Resultado (OK). Son 14 pruebas automáticas:</p>
+<ul>
+<li>Diario: Debe − Haber = 0 y ninguna partida descuadrada.</li>
+<li>Comprobación, ajustes, balance ajustado y cierre con sumas iguales.</li>
+<li>Pérdidas y ganancias queda en cero.</li>
+<li>Inventario del Mayor = Control Vehículos, y nunca con saldo negativo.</li>
+<li>Bancos siempre positivo (el punto más bajo fue <span class="dato" data-k="vf:bancos-saldo-mas-bajo-del-ano-libro-mayor" data-d="2">$163,169.29</span>).</li>
+<li>Activo = Pasivo + Patrimonio.</li>
+<li>Utilidad del Estado de Resultados = utilidad del Balance General.</li>
+</ul>
+<p>Abajo dice <strong>"TODO CUADRA"</strong>. Es buena hoja para cerrar la exposición.</p>
+      </article>
+
+      <article class="panel oculto" id="panel-vivo">
+        <h1>Datos en vivo</h1>
+        <p class="lead">Arriba, lo que dice el Excel contable ahora mismo. Abajo, lo que está registrado en la base de datos de la página web (compras y ventas del panel administrativo). Son dos fuentes distintas: el Excel es el ciclo contable del trabajo y la base de datos son los movimientos de la página.</p>
+
+        <h2 id="v-verificacion">Verificación del Excel</h2>
+        <div id="t-verificacion" class="cargando">Leyendo el Excel…</div>
+
+        <h2 id="v-resultados">Estado de resultados</h2>
+        <div id="t-resultados" class="cargando">Leyendo el Excel…</div>
+
+        <h2 id="v-balance">Balance general</h2>
+        <div id="t-balance" class="cargando">Leyendo el Excel…</div>
+
+        <h2 id="v-ventas">Ventas por mes (Excel)</h2>
+        <div id="g-ventas" class="grafica"></div>
+        <div id="t-ventas" class="cargando">Leyendo el Excel…</div>
+
+        <h2 id="v-ajustes">Partidas de ajuste y de cierre</h2>
+        <div class="dos">
+          <div id="t-ajustes" class="cargando">Leyendo el Excel…</div>
+          <div id="t-cierres" class="cargando">Leyendo el Excel…</div>
+        </div>
+
+        <h2 id="v-planilla">Planilla mensual</h2>
+        <div id="t-planilla" class="cargando">Leyendo el Excel…</div>
+
+        <h2 id="v-indicadores" class="bd">Base de datos · Indicadores</h2>
+        <div id="k-bd" class="cifras-bd cargando">Consultando SQL Server…</div>
+        <div id="t-asientos"></div>
+
+        <h2 id="v-resumen" class="bd">Base de datos · Resumen mensual</h2>
+        <div id="t-resumen" class="cargando">Consultando SQL Server…</div>
+
+        <h2 id="v-inventario" class="bd">Base de datos · Inventario disponible</h2>
+        <div id="t-inventario" class="cargando">Consultando SQL Server…</div>
+
+        <h2 id="v-ventas-bd" class="bd">Base de datos · Últimas ventas</h2>
+        <div id="t-ventas-bd" class="cargando">Consultando SQL Server…</div>
+      </article>
+
+      <p class="sin-resultados oculto" id="sin-resultados">No encontré nada con esa búsqueda.</p>
+    </main>
+  </div>
+
+  <button id="arriba" class="arriba" aria-label="Volver arriba">↑</button>
+  <footer>Autolote Royal, S.A. de C.V. · Valores en USD · <a href="/">Página principal</a> · <a href="/admin">Panel administrativo</a></footer>
+  <script src="/guia/guia.js?v=1"></script>
+</body>
+</html>

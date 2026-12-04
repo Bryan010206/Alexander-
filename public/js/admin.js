@@ -200,3 +200,21 @@ async function iniciar() {
   cargarResumen();
 }
 if (PIN) entrar();
+
+// ---------- descargar Excel ----------
+document.querySelectorAll('[data-excel]').forEach(b => b.addEventListener('click', async () => {
+  const tipo = b.dataset.excel, texto = b.textContent;
+  b.disabled = true; b.textContent = 'Preparando…';
+  try {
+    const r = await fetch(`/api/admin/excel?tipo=${tipo}`, { headers: { 'x-admin-pin': PIN } });
+    if (r.status === 401) { salir(); throw new Error('PIN incorrecto'); }
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Error del servidor');
+    const nombre = (/filename="?([^";]+)"?/.exec(r.headers.get('Content-Disposition') || '') || [])[1] || 'AutoloteRoyal.xlsx';
+    const url = URL.createObjectURL(await r.blob());
+    const a = Object.assign(document.createElement('a'), { href: url, download: nombre });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    aviso('Excel descargado', `${nombre} está en tu carpeta de Descargas.`);
+  } catch (err) { aviso('No se pudo descargar', err.message, true); }
+  finally { b.disabled = false; b.textContent = texto; }
+}));

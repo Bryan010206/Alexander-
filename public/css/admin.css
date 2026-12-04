@@ -101,3 +101,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--azul-claro); out
 .btn-mini { min-height: 32px; padding: 4px 12px; font-size: 13px; border-radius: 8px; border: 1.5px solid var(--azul); color: var(--azul); background: #fff; font-weight: 600; cursor: pointer; }
 .btn-mini:hover { background: var(--azul); color: #fff; }
 .foto-previa { width: 100%; max-height: 160px; object-fit: cover; border-radius: 10px; margin-top: 6px; }
+
+/* Descargar Excel */
+.descargas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.descarga { position: relative; display: flex; flex-direction: column; margin-bottom: 0; }
+.descarga .sub { flex: 1; }
+.descarga .btn { align-self: flex-start; }
+.descarga .etiqueta { align-self: flex-start; margin-bottom: 10px; }
+@media (max-width: 1000px) { .descargas { grid-template-columns: 1fr; } }

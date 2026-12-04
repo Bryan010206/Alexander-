@@ -6,3 +6,7 @@ config.json
 *.log
 # Archivos temporales de Office
 ~$*
+
+# Vercel
+.vercel
+.env*

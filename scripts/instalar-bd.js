@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const { sql, cadena, CONFIG_FILE } = require('../db');
+const { sql, cadena, CONFIG_FILE } = require('../db-sqlserver');
 
 function servicios() {
   try {
@@ -26,6 +26,7 @@ function drivers() {
   const preferidos = ['ODBC Driver 18 for SQL Server', 'ODBC Driver 17 for SQL Server', 'SQL Server Native Client 11.0', 'SQL Server'];
   const listaDrivers = [...preferidos.filter(d => drv.includes(d)), ...drv.filter(d => !preferidos.includes(d))];
   if (!listaDrivers.length) listaDrivers.push(...preferidos);
+  listaDrivers.splice(1); // el driver ODBC ya no se usa para conectar (solo se guarda en config.json)
   console.log('Servicios de SQL Server encontrados:', svc.join(', ') || '(ninguno)');
   console.log('Drivers ODBC encontrados:', drv.join(', ') || '(ninguno)');
 

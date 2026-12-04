@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/estilos.css?v=3">
-  <link rel="stylesheet" href="/css/admin.css?v=3">
+  <link rel="stylesheet" href="/css/admin.css?v=4">
 </head>
 <body class="panel">
   <!-- Ingreso con PIN -->
@@ -33,6 +33,7 @@
       <button data-vista="venta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h13M12 7l5 5-5 5M21 4v16"/></svg>Registrar venta</button>
       <button data-vista="compras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6"/></svg>Historial de compras</button>
       <button data-vista="ventas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6"/></svg>Historial de ventas</button>
+      <button data-vista="excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Descargar Excel</button>
       <div class="abajo">
         <p class="excel-vivo"><span class="punto-vivo" aria-hidden="true"></span>Excel se actualiza solo cada minuto</p>
         <a href="/">← Ver catálogo público</a>
@@ -132,12 +133,36 @@
         <div class="barra"><div><h1>Historial de ventas</h1><p>Vista <code>vw_Ventas</code>.</p></div></div>
         <div class="tarjeta tabla-wrap"><table id="t-ventas"></table></div>
       </section>
+
+      <!-- DESCARGAR EXCEL -->
+      <section class="vista" id="v-excel">
+        <div class="barra"><div><h1>Descargar Excel</h1><p>Elige qué Excel necesitas.</p></div></div>
+        <div class="descargas">
+          <div class="tarjeta descarga">
+            <span class="etiqueta">Recomendado</span>
+            <h2>Datos de ahora</h2>
+            <p class="sub">Un Excel nuevo con todo lo que hay en la base de datos en este momento: indicadores, inventario, compras, ventas, resumen mensual, kardex y asientos. Sirve en cualquier computadora.</p>
+            <button class="btn btn-azul" data-excel="datos">Descargar datos de ahora</button>
+          </div>
+          <div class="tarjeta descarga">
+            <h2>Excel conectado</h2>
+            <p class="sub">El archivo que se actualiza solo cada minuto con Power Query. Solo se actualiza en una computadora que tenga la base de datos <code>AutoloteRoyal</code> instalada.</p>
+            <button class="btn btn-borde" data-excel="conectado">Descargar Excel conectado</button>
+          </div>
+          <div class="tarjeta descarga">
+            <h2>Ciclo contable</h2>
+            <p class="sub">El Excel del ciclo contable 2026-2027: libro diario, mayor, ajustes, estados financieros y cierre. Es el que lee la guía.</p>
+            <button class="btn btn-borde" data-excel="contable">Descargar ciclo contable</button>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
   <input type="file" id="foto-input" accept="image/jpeg,image/png,image/webp" hidden>
   <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
   <script src="/js/autos.js?v=3"></script>
-  <script src="/js/admin.js?v=3"></script>
+  <script src="/js/admin.js?v=4"></script>
 </body>
 </html>
