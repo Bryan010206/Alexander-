@@ -137,7 +137,7 @@ function mostrar(v) {
   document.querySelectorAll('.lateral button[data-vista]').forEach(b => b.setAttribute('aria-current', b.dataset.vista === v));
   document.querySelectorAll('.vista').forEach(s => s.classList.toggle('activa', s.id === 'v-' + v));
   Promise.resolve(({ resumen: cargarResumen, inventario: cargarInventario, compras: cargarCompras, ventas: cargarVentas, venta: prepararVenta,
-    interesados: cargarInteresados, usuarios: cargarUsuarios }[v] || (() => {}))())
+    interesados: cargarInteresados, usuarios: cargarUsuarios, carwash: cargarCarwash }[v] || (() => {}))())
     .catch(err => aviso('No se pudieron cargar los datos', esc(err.message) + ' Intenta de nuevo.', true));
 }
 
@@ -338,11 +338,113 @@ fcl.addEventListener('submit', async e => {
   } catch (err) { avisoError('No se cambió la contraseña', err); }
 });
 
+// ---------- car wash ----------
+const PRECIOS_CW = { 'Lavado sencillo': 5, 'Lavado completo': 10, 'Lavado y encerado': 15, 'Limpieza de interiores': 12, 'Pulido': 25 };
+const ESTADOS_CW = ['En espera', 'Lavando', 'Listo', 'Entregado'];
+const claseCW = { 'En espera': 'espera', 'Lavando': 'lavando', 'Listo': 'limpio', 'Entregado': 'Vendido' };
+let carwash = null, lavando = null, pestanaCW = 'inventario';
+async function cargarCarwash() {
+  carwash = await api('/api/admin/carwash');
+  const r = carwash.resumen, d = carwash.diasLavado;
+  $('#cw-dias').textContent = d;
+  $('#cw-porlavar').textContent = r.PorLavar;
+  $('#cw-hoy').textContent = r.Hoy;
+  $('#cw-pend').textContent = r.Pendientes ? `${r.Pendientes} de clientes sin entregar` : 'ningún cliente esperando';
+  $('#cw-cobrado').textContent = dinero(r.CobradoHoy);
+  $('#cw-mes').textContent = dinero(r.CobradoMes);
+  $('#cw-sinpagar').textContent = r.SinPagar ? `${r.SinPagar} lavado(s) sin pagar` : 'todo cobrado';
+  const g = $('#globo-carwash'); g.textContent = r.PorLavar + r.Pendientes; g.hidden = !(r.PorLavar + r.Pendientes);
+  const opciones = (lista, conPrecio) => lista.map(s => `<option value="${esc(s)}">${esc(s)}${conPrecio && PRECIOS_CW[s] ? ' · $' + PRECIOS_CW[s] : ''}</option>`).join('');
+  if (!$('#cw-servicio').options.length) {
+    $('#cw-servicio').innerHTML = opciones(carwash.servicios, true);
+    $('#lav-servicio').innerHTML = opciones(carwash.servicios);
+    document.querySelectorAll('.cw-lavador').forEach(s => s.innerHTML = '<option value="">Sin asignar</option>' + opciones(carwash.lavadores));
+    $('#form-cw').precio.value = PRECIOS_CW[carwash.servicios[0]] || '';
+  }
+  const toca = v => !v.UltimoLavado || v.Dias > d;
+  tabla('#t-cw-inv', carwash.inventario, [
+    { t: 'Código', k: 'Codigo' },
+    { t: 'Vehículo', f: v => `<b style="font-weight:600">${esc(v.Marca)} ${esc(v.Modelo)} ${v.Anio}</b><br><small>${esc(v.Color)}</small>` },
+    { t: 'Último lavado', f: v => v.UltimoLavado ? `${fecha(v.UltimoLavado)}<br><small>${esc(v.UltimoServicio)}${v.UltimoLavador ? ' · ' + esc(v.UltimoLavador.split(' ')[0]) : ''}</small>` : '<small>Nunca</small>' },
+    { t: 'Días', num: 1, f: v => v.UltimoLavado ? v.Dias : '—' },
+    { t: 'Estado', f: v => toca(v) ? '<span class="estado toca">Toca lavar</span>' : '<span class="estado limpio">Limpio</span>' },
+    { t: '', f: v => `<button class="btn-mini" type="button" data-lavar="${esc(v.Codigo)}">Registrar lavado</button>` }],
+    'No hay carros disponibles en el inventario.');
+  tabla('#t-cw-hist', carwash.historial, [
+    { t: 'Fecha', f: l => fecha(l.Fecha) }, { t: 'Vehículo', f: l => `${esc(l.Codigo)} ${esc(l.Vehiculo || '')}` },
+    { t: 'Servicio', k: 'Servicio' }, { t: 'Lavador', f: l => esc(l.Lavador || '—') },
+    { t: 'Observación', cl: 'mensaje', f: l => esc(l.Observacion || '') }, { t: 'Registró', f: l => esc(l.RegistradoPor || '—') },
+    ...(esAdmin() ? [{ t: '', f: l => `<button class="btn-mini rojo" type="button" data-borrar-lavado="${l.LavadoId}">Borrar</button>` }] : [])],
+    'Todavía no se ha registrado ningún lavado del inventario.');
+  tabla('#t-cw-cli', carwash.clientes, [
+    { t: 'Fecha', f: l => fecha(l.Fecha) },
+    { t: 'Vehículo', f: l => `<b style="font-weight:600">${esc(l.Placa || '')}</b> ${esc(l.Vehiculo || '')}${l.Observacion ? `<br><small>${esc(l.Observacion)}</small>` : ''}` },
+    { t: 'Cliente', f: l => { if (!l.Telefono) return esc(l.Cliente || '—');
+        const n = l.Telefono.replace(/\D/g, ''), wa = n.length === 8 ? '503' + n : n;
+        const txt = `Hola${l.Cliente ? ' ' + l.Cliente : ''}, le escribimos de Autolote Royal: su vehículo${l.Placa ? ' placa ' + l.Placa : ''} ya está listo. Puede pasar a recogerlo.`;
+        return `${esc(l.Cliente || '')}<br><a class="btn-mini" href="https://wa.me/${wa}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Avisar · ${esc(l.Telefono)}</a>`; } },
+    { t: 'Servicio', f: l => `${esc(l.Servicio)}${l.Lavador ? `<br><small>${esc(l.Lavador.split(' ')[0])}</small>` : ''}` },
+    { t: 'Precio', num: 1, f: l => dinero(l.Precio) },
+    { t: 'Pago', f: l => l.Pagado ? `<span class="estado pagado">${esc(l.FormaPago || 'Pagado')}</span>`
+        : `<button class="btn-mini" type="button" data-cobrar="${l.LavadoId}">Marcar pagado</button>` },
+    { t: 'Estado', f: l => `<select class="sel-mini" data-lavado="${l.LavadoId}" aria-label="Estado">${ESTADOS_CW.map(e => `<option ${e === l.Estado ? 'selected' : ''}>${e}</option>`).join('')}</select>` },
+    ...(esAdmin() ? [{ t: '', f: l => `<button class="btn-mini rojo" type="button" data-borrar-lavado="${l.LavadoId}">Borrar</button>` }] : [])],
+    'Todavía no hay lavados de clientes. Regístralos con el formulario de arriba.');
+}
+function pestanaCarwash(p) {
+  pestanaCW = p;
+  document.querySelectorAll('[data-cw]').forEach(b => b.setAttribute('aria-selected', b.dataset.cw === p));
+  $('#cw-inventario').hidden = p !== 'inventario'; $('#cw-clientes').hidden = p !== 'clientes';
+}
+document.querySelectorAll('[data-cw]').forEach(b => b.addEventListener('click', () => pestanaCarwash(b.dataset.cw)));
+const fcw = $('#form-cw');
+$('#cw-servicio').addEventListener('change', e => { if (PRECIOS_CW[e.target.value]) fcw.precio.value = PRECIOS_CW[e.target.value]; });
+fcw.addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(fcw));
+  try {
+    await api('/api/admin/carwash', { method: 'POST', body: JSON.stringify({ ...d, tipo: 'Cliente', fecha: hoy(), pagado: !!d.cobro, formaPago: d.cobro || null }) });
+    aviso('Lavado registrado', `${esc(d.placa || d.vehiculo)} · ${esc(d.servicio)} · ${dinero(d.precio)}.`);
+    const servicio = fcw.servicio.value; fcw.reset(); fcw.servicio.value = servicio; fcw.precio.value = PRECIOS_CW[servicio] || '';
+    cargarCarwash();
+  } catch (err) { avisoError('No se registró el lavado', err); }
+});
+const dlgLavado = $('#dlg-lavado'), flav = $('#form-lavado');
+flav.addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await api('/api/admin/carwash', { method: 'POST', body: JSON.stringify({ ...Object.fromEntries(new FormData(flav)), tipo: 'Inventario', codigo: lavando.Codigo }) });
+    dlgLavado.close(); aviso('Lavado guardado', `${esc(lavando.Codigo)} · ${esc(lavando.Marca)} ${esc(lavando.Modelo)} quedó limpio.`); cargarCarwash();
+  } catch (err) { avisoError('No se guardó el lavado', err); }
+});
+document.addEventListener('change', async e => {
+  const s = e.target.closest('[data-lavado]');
+  if (!s) return;
+  try { await api(`/api/admin/carwash/${s.dataset.lavado}`, { method: 'PUT', body: JSON.stringify({ estado: s.value }) }); cargarCarwash(); }
+  catch (err) { avisoError('No se cambió el estado', err); }
+});
+async function accionCarwash(b) {
+  if (b.dataset.lavar) {
+    lavando = carwash.inventario.find(v => v.Codigo === b.dataset.lavar); flav.reset(); flav.fecha.value = hoy();
+    $('#lavado-texto').textContent = `${lavando.Codigo} · ${lavando.Marca} ${lavando.Modelo} ${lavando.Anio} · ${lavando.Color}`;
+    return dlgLavado.showModal();
+  }
+  try {
+    if (b.dataset.cobrar) await api(`/api/admin/carwash/${b.dataset.cobrar}`, { method: 'PUT', body: JSON.stringify({ pagado: true, formaPago: 'Efectivo' }) });
+    if (b.dataset.borrarLavado) {
+      if (!confirm('¿Borrar este lavado? No se puede deshacer.')) return;
+      await api(`/api/admin/carwash/${b.dataset.borrarLavado}`, { method: 'DELETE' });
+    }
+    cargarCarwash();
+  } catch (err) { avisoError('No se pudo', err); }
+}
+
 // ---------- botones de las tablas ----------
 document.addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.matches('[data-cerrar]')) return b.closest('dialog').close();
+  if (b.dataset.lavar || b.dataset.cobrar || b.dataset.borrarLavado) return accionCarwash(b);
   if (b.dataset.foto) { fotoPara = { id: b.dataset.foto, codigo: b.dataset.codigo }; return $('#foto-input').click(); }
   if (b.dataset.editar) return abrirEditar(b.dataset.editar);
   if (b.dataset.galeria) return abrirGaleria(b.dataset.galeria).catch(err => avisoError('No se cargaron las fotos', err));

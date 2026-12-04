@@ -9,6 +9,7 @@ const HOJAS = [
   { nombre: 'Resumen mensual', vista: 'vw_ResumenMensual', orden: 'Mes' },
   { nombre: 'Kardex', vista: 'vw_Kardex', orden: 'Fecha' },
   { nombre: 'Asientos contables', vista: 'vw_AsientosContables', orden: 'Fecha' },
+  { nombre: 'Car wash', vista: 'vw_CarWash', orden: 'Fecha' },
 ];
 
 const MONEDA = '"$"#,##0.00';

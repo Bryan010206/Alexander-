@@ -207,3 +207,15 @@ td small { color: var(--texto-suave); font-size: 12.5px; }
 @media (max-width: 480px) { .calculo { grid-template-columns: 1fr 1fr; } .calculo b { font-size: 19px; } }
 @media (max-width: 480px) { .descarga .btn { white-space: normal; text-align: center; align-self: stretch; } }
 .filtro-fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+/* ===== car wash ===== */
+.segmentos { display: inline-flex; gap: 4px; padding: 4px; background: #fff; border: 1px solid var(--plata-claro); border-radius: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.segmentos button { border: 0; background: transparent; padding: 9px 16px; border-radius: 9px; font-weight: 600; color: var(--texto-suave); cursor: pointer; }
+.segmentos button[aria-selected="true"] { background: var(--azul); color: #fff; }
+.estado.toca { background: #FBE3E1; color: var(--rojo); }
+.estado.limpio { background: #E1F4EA; color: var(--verde); }
+.estado.espera { background: #FFF4D6; color: #8A6100; }
+.estado.lavando { background: #DCE7FF; color: var(--azul); }
+.estado.pagado { background: #E1F4EA; color: var(--verde); }
+.estado.debe { background: #FBE3E1; color: var(--rojo); }
+@media (max-width: 600px) { .segmentos { display: flex; flex-wrap: nowrap; width: 100%; } .segmentos button { flex: 1; padding: 9px 8px; font-size: 14px; } }

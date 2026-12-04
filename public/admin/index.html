@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/estilos.css?v=8">
-  <link rel="stylesheet" href="/css/admin.css?v=8">
+  <link rel="stylesheet" href="/css/admin.css?v=9">
 </head>
 <body class="panel">
   <!-- Ingreso con usuario y contraseña -->
@@ -35,6 +35,7 @@
       <button data-vista="compras" data-rol="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6"/></svg>Historial de compras</button>
       <button data-vista="ventas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6"/></svg>Historial de ventas</button>
       <button data-vista="interesados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Interesados <span class="globo" id="globo-interesados" hidden></span></button>
+      <button data-vista="carwash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9Z"/><path d="M4 21h16"/></svg>Car wash <span class="globo" id="globo-carwash" hidden></span></button>
       <button data-vista="usuarios" data-rol="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0"/></svg>Usuarios</button>
       <button data-vista="excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Descargar Excel</button>
       <div class="abajo">
@@ -157,6 +158,42 @@
         <div class="tarjeta tabla-wrap"><table id="t-interesados"></table></div>
       </section>
 
+      <!-- CAR WASH -->
+      <section class="vista" id="v-carwash">
+        <div class="barra"><div><h1>Car wash</h1><p>Lavados de los carros del autolote y de clientes. Los carros del inventario avisan cuando llevan más de <b id="cw-dias">7</b> días sin lavarse.</p></div></div>
+        <div class="kpis">
+          <div class="kpi azul"><small>Por lavar</small><b id="cw-porlavar">–</b><span>carros del inventario</span></div>
+          <div class="kpi"><small>Lavados hoy</small><b id="cw-hoy">–</b><span id="cw-pend">–</span></div>
+          <div class="kpi"><small>Cobrado hoy</small><b id="cw-cobrado">–</b><span>clientes, IVA incluido</span></div>
+          <div class="kpi"><small>Cobrado este mes</small><b id="cw-mes">–</b><span id="cw-sinpagar">–</span></div>
+        </div>
+        <div class="segmentos" role="tablist" aria-label="Car wash">
+          <button type="button" role="tab" data-cw="inventario" aria-selected="true">Carros del inventario</button>
+          <button type="button" role="tab" data-cw="clientes" aria-selected="false">Clientes</button>
+        </div>
+        <div id="cw-inventario">
+          <div class="tarjeta tabla-wrap"><h2>Estado de limpieza</h2><p class="sub">Primero salen los que nunca se han lavado o los que llevan más días.</p><table id="t-cw-inv"></table></div>
+          <div class="tarjeta tabla-wrap"><h2>Historial de lavados del inventario</h2><table id="t-cw-hist"></table></div>
+        </div>
+        <div id="cw-clientes" hidden>
+          <form class="tarjeta form" id="form-cw" autocomplete="off">
+            <h2 class="todo">Nuevo lavado para cliente</h2>
+            <label>Placa<input name="placa" placeholder="P123-456" maxlength="12" autocapitalize="characters"></label>
+            <label>Vehículo<input name="vehiculo" placeholder="Toyota Corolla gris" maxlength="80"></label>
+            <label>Cliente<input name="cliente" placeholder="Nombre" maxlength="80"></label>
+            <label>Teléfono<input name="telefono" type="tel" placeholder="7000-0000" maxlength="20"></label>
+            <label>Servicio<select name="servicio" id="cw-servicio"></select></label>
+            <label>Precio (IVA incluido)<input name="precio" type="number" min="0.01" step="0.01" required></label>
+            <label>Lavador<select name="lavador" class="cw-lavador"></select></label>
+            <label>Estado<select name="estado"><option>En espera</option><option>Lavando</option><option>Listo</option><option>Entregado</option></select></label>
+            <label>Cobro<select name="cobro"><option value="">Pendiente de pago</option><option value="Efectivo">Pagado · efectivo</option><option value="Tarjeta">Pagado · tarjeta</option><option value="Transferencia">Pagado · transferencia</option></select></label>
+            <label class="doble">Observación (opcional)<input name="observacion" maxlength="300" placeholder="Por ejemplo: tiene un rayón en la puerta trasera"></label>
+            <div class="acciones"><button class="btn btn-azul" type="submit">Registrar lavado</button><span class="sub">Ponle teléfono y podrás avisarle por WhatsApp cuando esté listo.</span></div>
+          </form>
+          <div class="tarjeta tabla-wrap"><h2>Lavados de clientes</h2><p class="sub">Los que no se han entregado salen primero.</p><table id="t-cw-cli"></table></div>
+        </div>
+      </section>
+
       <!-- USUARIOS -->
       <section class="vista" id="v-usuarios">
         <div class="barra"><div><h1>Usuarios</h1><p>Cada vendedor entra con su usuario; las ventas guardan quién las registró.</p></div></div>
@@ -239,6 +276,21 @@
     </form>
   </dialog>
 
+  <!-- Registrar lavado de un carro del inventario -->
+  <dialog class="dialogo" id="dlg-lavado" aria-labelledby="dlg-lavado-t">
+    <form id="form-lavado" method="dialog">
+      <h2 id="dlg-lavado-t">Registrar lavado</h2>
+      <p class="sub" id="lavado-texto"></p>
+      <div class="form" style="grid-template-columns:1fr 1fr">
+        <label>Servicio<select name="servicio" id="lav-servicio"></select></label>
+        <label>Fecha<input name="fecha" type="date" required></label>
+        <label>Lavador<select name="lavador" class="cw-lavador"></select></label>
+        <label>Observación<input name="observacion" maxlength="300" placeholder="Opcional"></label>
+      </div>
+      <div class="acciones" style="display:flex;gap:12px;margin-top:16px"><button class="btn btn-azul" type="submit" value="ok">Guardar lavado</button><button class="btn btn-borde" type="button" data-cerrar>Cancelar</button></div>
+    </form>
+  </dialog>
+
   <!-- Cambiar contraseña de un usuario -->
   <dialog class="dialogo" id="dlg-clave" aria-labelledby="dlg-clave-t">
     <form id="form-clave" method="dialog" autocomplete="off">
@@ -252,6 +304,6 @@
   <input type="file" id="foto-input" accept="image/jpeg,image/png,image/webp" hidden>
   <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
   <script src="/js/autos.js?v=4"></script>
-  <script src="/js/admin.js?v=6"></script>
+  <script src="/js/admin.js?v=7"></script>
 </body>
 </html>

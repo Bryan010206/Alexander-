@@ -461,6 +461,76 @@ app.put('/api/admin/usuarios/:id', soloAdmin, ok(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// ---------- Car wash: lavados del inventario y de clientes ----------
+const DIAS_LAVADO = 7;                         // un carro del inventario "toca lavar" si pasa más de esto sin lavarse
+const SERVICIOS_CW = ['Lavado sencillo', 'Lavado completo', 'Lavado y encerado', 'Limpieza de interiores', 'Pulido'];
+const LAVADORES = ['Luis Fernando García Pérez', 'Kevin Alexander Morales Díaz'];   // car wash en la planilla
+app.get('/api/admin/carwash', equipo, ok(async (req, res) => {
+  const [inv, clientes, historial, r] = await Promise.all([
+    q(`SELECT v."VehiculoId", v."Codigo", v."Marca", v."Modelo", v."Anio", v."Color", v."Foto", v."FechaIngreso",
+              u."Fecha" AS "UltimoLavado", u."Servicio" AS "UltimoServicio", u."Lavador" AS "UltimoLavador",
+              ((now() AT TIME ZONE 'America/El_Salvador')::date - COALESCE(u."Fecha", v."FechaIngreso")) AS "Dias"
+       FROM "Vehiculos" v
+       LEFT JOIN LATERAL (SELECT "Fecha", "Servicio", "Lavador" FROM "LavadosCarwash" l
+                          WHERE l."Tipo" = 'Inventario' AND l."Codigo" = v."Codigo" ORDER BY "Fecha" DESC, "LavadoId" DESC LIMIT 1) u ON TRUE
+       WHERE v."Estado" = 'Disponible' ORDER BY (u."Fecha" IS NULL) DESC, u."Fecha", v."Codigo"`),
+    q(`SELECT * FROM "LavadosCarwash" WHERE "Tipo" = 'Cliente' ORDER BY ("Estado" = 'Entregado'), "Fecha" DESC, "LavadoId" DESC LIMIT 150`),
+    q(`SELECT l.*, v."Marca" || ' ' || v."Modelo" AS "Vehiculo" FROM "LavadosCarwash" l LEFT JOIN "Vehiculos" v ON v."Codigo" = l."Codigo"
+       WHERE l."Tipo" = 'Inventario' ORDER BY l."Fecha" DESC, l."LavadoId" DESC LIMIT 60`),
+    q(`SELECT COUNT(*) FILTER (WHERE "Fecha" = (now() AT TIME ZONE 'America/El_Salvador')::date)::int AS "Hoy",
+              COALESCE(SUM("Precio") FILTER (WHERE "Fecha" = (now() AT TIME ZONE 'America/El_Salvador')::date AND "Tipo" = 'Cliente' AND "Pagado"), 0) AS "CobradoHoy",
+              COALESCE(SUM("Precio") FILTER (WHERE "Tipo" = 'Cliente' AND "Pagado" AND date_trunc('month', "Fecha") = date_trunc('month', (now() AT TIME ZONE 'America/El_Salvador')::date)), 0) AS "CobradoMes",
+              COUNT(*) FILTER (WHERE "Tipo" = 'Cliente' AND "Estado" <> 'Entregado')::int AS "Pendientes",
+              COUNT(*) FILTER (WHERE "Tipo" = 'Cliente' AND NOT "Pagado")::int AS "SinPagar"
+       FROM "LavadosCarwash"`)]);
+  const porLavar = inv.filter(v => v.Dias === null || v.Dias > DIAS_LAVADO || !v.UltimoLavado).length;
+  res.json({ inventario: inv, clientes, historial, resumen: { ...r[0], PorLavar: porLavar }, diasLavado: DIAS_LAVADO, servicios: SERVICIOS_CW, lavadores: LAVADORES });
+}));
+app.post('/api/admin/carwash', equipo, ok(async (req, res) => {
+  const b = req.body || {};
+  const tipo = b.tipo === 'Cliente' ? 'Cliente' : 'Inventario';
+  const err = m => res.status(400).json({ error: m });
+  const servicio = String(b.servicio || '').trim().slice(0, 40);
+  if (!servicio) return err('Elige el servicio.');
+  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(b.fecha || '') ? b.fecha : new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10);
+  const texto = (v, n) => (String(v ?? '').trim().slice(0, n) || null);
+  let codigo = null, precio = null, pagado = false, estado = 'Listo';
+  if (tipo === 'Inventario') {
+    codigo = String(b.codigo || '').toUpperCase();
+    if (!(await q('SELECT 1 FROM "Vehiculos" WHERE "Codigo" = $1', [codigo])).length) return err('Ese vehículo no existe.');
+  } else {
+    if (!texto(b.placa, 12) && !texto(b.vehiculo, 80)) return err('Escribe la placa o el vehículo del cliente.');
+    precio = Number(b.precio);
+    if (!(precio > 0)) return err('Escribe el precio del lavado.');
+    pagado = !!b.pagado;
+    estado = ['En espera', 'Lavando', 'Listo', 'Entregado'].includes(b.estado) ? b.estado : 'En espera';
+  }
+  const r = (await q(`INSERT INTO "LavadosCarwash" ("Tipo", "Fecha", "Codigo", "Placa", "Vehiculo", "Cliente", "Telefono", "Servicio", "Precio",
+                        "Pagado", "FormaPago", "Estado", "Lavador", "Observacion", "RegistradoPor")
+                      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) RETURNING "LavadoId"`,
+    [tipo, fecha, codigo, tipo === 'Cliente' ? texto(b.placa, 12)?.toUpperCase() ?? null : null, tipo === 'Cliente' ? texto(b.vehiculo, 80) : null,
+     tipo === 'Cliente' ? texto(b.cliente, 80) : null, tipo === 'Cliente' ? texto(b.telefono, 20) : null, servicio, precio,
+     pagado, pagado ? (texto(b.formaPago, 20) || 'Efectivo') : null, estado, texto(b.lavador, 80), texto(b.observacion, 300), req.usuario.n]))[0];
+  console.log(`[CARWASH] #${r.LavadoId} ${tipo} ${codigo || b.placa || ''} · ${servicio}`);
+  res.json({ ok: true, id: r.LavadoId });
+}));
+app.put('/api/admin/carwash/:id', equipo, ok(async (req, res) => {
+  const b = req.body || {};
+  if (b.estado !== undefined) {
+    if (!['En espera', 'Lavando', 'Listo', 'Entregado'].includes(b.estado)) return res.status(400).json({ error: 'Estado no válido.' });
+    await q('UPDATE "LavadosCarwash" SET "Estado" = $1 WHERE "LavadoId" = $2', [b.estado, req.params.id]);
+  }
+  if (b.pagado !== undefined) {
+    await q('UPDATE "LavadosCarwash" SET "Pagado" = $1, "FormaPago" = CASE WHEN $1 THEN COALESCE($2, "FormaPago", \'Efectivo\') ELSE NULL END WHERE "LavadoId" = $3',
+      [!!b.pagado, b.formaPago || null, req.params.id]);
+  }
+  res.json({ ok: true });
+}));
+app.delete('/api/admin/carwash/:id', soloAdmin, ok(async (req, res) => {
+  await q('DELETE FROM "LavadosCarwash" WHERE "LavadoId" = $1', [req.params.id]);
+  res.json({ ok: true });
+}));
+
 // ---------- Descargas de Excel desde el panel ----------
 app.get('/api/admin/excel', equipo, ok(async (req, res) => {
   const fecha = new Date().toISOString().slice(0, 10);
