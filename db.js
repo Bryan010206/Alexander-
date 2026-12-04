@@ -20,14 +20,26 @@ function cargarPg() {
   return pg;
 }
 
+// Vercel crea la variable con el nombre que elegiste al conectar la base (DATABASE_URL, STORAGE_URL,
+// POSTGRES_URL, NEON_DATABASE_URL…). Se busca cualquier variable que tenga una dirección postgres://
+function variableBase() {
+  const candidatos = Object.entries(process.env)
+    .filter(([, v]) => /^postgres(ql)?:\/\//i.test(v || ''))
+    .map(([k]) => k);
+  const puntos = k => (k === 'DATABASE_URL' ? 0 : /DATABASE_URL$/.test(k) && !/UNPOOLED|NON_POOLING|DIRECT/.test(k) ? 1
+    : k === 'POSTGRES_URL' ? 2 : /POSTGRES_URL$/.test(k) && !/NON_POOLING|PRISMA/.test(k) ? 3
+    : /_URL$/.test(k) && !/UNPOOLED|NON_POOLING|DIRECT/.test(k) ? 4 : 9);
+  return candidatos.sort((a, b) => puntos(a) - puntos(b))[0] || null;
+}
+
 function cadena() {
-  const env = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-  if (env) return env;
+  const nombre = variableBase();
+  if (nombre) return process.env[nombre];
   try {
     const cfg = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
     if (cfg.postgres) return cfg.postgres;
   } catch {}
-  const e = new Error('Falta la conexión a la base de datos. Ejecuta subir-a-vercel.bat (o pon DATABASE_URL).');
+  const e = new Error('Falta la conexión a la base de datos. En Vercel conecta la base en Storage y vuelve a publicar; en tu PC ejecuta subir-a-vercel.bat.');
   e.number = 50090;
   throw e;
 }
@@ -42,11 +54,37 @@ function getPool() {
   return pool;
 }
 
+// Si la base está vacía (recién creada en Vercel), crea tablas, vistas y funciones y carga los datos del
+// ejercicio. Después subir-a-vercel.bat la reemplaza con los datos reales de tu PC.
+let preparando = null;
+function prepararBase() {
+  if (!preparando) preparando = (async () => {
+    const c = await getPool().connect();
+    try {
+      await c.query('SELECT pg_advisory_lock(20262027)');          // una sola vez aunque lleguen varias visitas juntas
+      const r = await c.query(`SELECT to_regclass('public."Vehiculos"') AS t`);
+      if (!r.rows[0].t) {
+        await c.query(fs.readFileSync(path.join(__dirname, 'database', 'postgres.sql'), 'utf8'));
+        await c.query(fs.readFileSync(path.join(__dirname, 'database', 'postgres-datos.sql'), 'utf8'));
+        console.log('[BD] Base nueva: se crearon las tablas y se cargaron los datos del ejercicio.');
+      }
+    } finally {
+      await c.query('SELECT pg_advisory_unlock(20262027)').catch(() => {});
+      c.release();
+    }
+  })().finally(() => { preparando = null; });
+  return preparando;
+}
+
 // Consulta con parámetros $1, $2… → devuelve las filas
-async function q(text, params = []) {
+async function q(text, params = [], reintento = true) {
   try {
     return (await getPool().query(text, params)).rows;
   } catch (e) {
+    if (e.code === '42P01' && reintento) {                       // "la tabla no existe" → preparar la base y repetir
+      await prepararBase();
+      return q(text, params, false);
+    }
     if (e.code === 'P0001') e.number = 50000;   // RAISE EXCEPTION de las funciones = error del usuario (400)
     throw e;
   }
@@ -57,4 +95,4 @@ async function resetPool() {
   if (p) try { await p.end(); } catch {}
 }
 
-module.exports = { q, getPool, resetPool, CONFIG_FILE };
+module.exports = { q, getPool, resetPool, variableBase, CONFIG_FILE };

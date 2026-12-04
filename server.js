@@ -2,7 +2,7 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
-const { q, resetPool, CONFIG_FILE } = require('./db');
+const { q, resetPool, variableBase, CONFIG_FILE } = require('./db');
 const contabilidad = require('./contabilidad');
 const { generarExcel } = require('./excel-export');
 
@@ -59,6 +59,22 @@ const ok = fn => async (req, res) => {
     res.status(e.number >= 50000 ? 400 : 500).json({ error: msg });
   }
 };
+
+// ---------- Estado de la conexión (para revisar que todo esté bien; no muestra contraseñas) ----------
+app.get('/api/estado', async (req, res) => {
+  const estado = {
+    entorno: process.env.VERCEL ? 'Vercel' : 'PC',
+    variable: variableBase() || (process.env.VERCEL ? null : 'config.json'),
+    variablesPostgres: Object.keys(process.env).filter(k => /^postgres(ql)?:\/\//i.test(process.env[k] || '')),
+  };
+  try {
+    const t = await q(`SELECT COUNT(*)::int AS n FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('Vehiculos','Ventas','Compras')`);
+    estado.baseConectada = true;
+    estado.tablasCreadas = t[0].n === 3;
+    if (estado.tablasCreadas) estado.vehiculos = (await q('SELECT COUNT(*)::int AS n FROM "Vehiculos"'))[0].n;
+  } catch (e) { estado.baseConectada = false; estado.error = e.message; }
+  res.json(estado);
+});
 
 // ---------- Catálogo público ----------
 app.get('/api/vehiculos', ok(async (req, res) => {
