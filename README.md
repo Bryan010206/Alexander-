@@ -2,7 +2,9 @@
 
 Proyecto académico de **AUTOLOTEROYAL, S.A. de C.V.**: catálogo de vehículos, panel de compras y ventas, guía contable y un Excel que se actualiza solo con cada movimiento.
 
-**Página publicada:** https://alexander-psi-eight.vercel.app · Panel: https://alexander-psi-eight.vercel.app/admin · Guía: https://alexander-psi-eight.vercel.app/guia · Estado de la base: https://alexander-psi-eight.vercel.app/api/estado
+**Página publicada:** https://autoloteroyal.vercel.app · Panel: https://autoloteroyal.vercel.app/admin · Guía: https://autoloteroyal.vercel.app/guia · Estado de la base: https://autoloteroyal.vercel.app/api/estado
+
+El link anterior (`alexander-psi-eight.vercel.app`) sigue funcionando; el Excel conectado usa ese.
 
 ## Cómo funciona
 La página se publica en **Vercel** desde este repositorio de GitHub y la base de datos es **PostgreSQL de Vercel** (Neon, plan gratis). Cada vez que se sube un cambio a la rama `main`, Vercel vuelve a publicar solo.
@@ -47,7 +49,8 @@ Si la base está vacía, la página crea sola las tablas, vistas y funciones (`d
 | `database/migraciones.sql` | Tablas nuevas (usuarios, interesados, fotos extra, ventas anuladas); se aplican solas |
 | `plantillas/auto.html` | Ficha de cada vehículo (`/auto/<código>`) con su vista previa para redes |
 | `public/admin/comprobante.html` | Comprobante de venta para imprimir o guardar en PDF |
-| `vercel.json` | Rutas `/admin` y `/guia` en Vercel |
+| `vercel.json` | Ruta `/admin` en Vercel |
+| `plantillas/guia.html`, `plantillas/guia-login.html` | Guía de exposición; solo se abre con la sesión del panel |
 
 ## Guía de exposición (/guia)
 - Cada cifra en azul subrayado sale del Excel `contabilidad/AutoloteRoyal_Ciclo_Contable_2026-2027.xlsx`. Si se cambia ese Excel en el repositorio, la guía lo toma al volver a publicarse.

@@ -252,3 +252,11 @@ button, input, select, textarea { font: inherit; }
 @media (max-width: 1100px) and (min-width: 981px) { .grilla { gap: 16px; } .precio b { font-size: 30px; } }
 @media (max-width: 620px) { .dato b { font-size: 30px; } .tablero { padding: 18px; } }
 @media (max-width: 360px) { .datos { grid-template-columns: 1fr; } }
+/* filtros extra y mapa */
+.filtros .buscar { flex-wrap: wrap; justify-content: flex-end; }
+.campo-buscar { width: 220px; }
+.vacio .chip { margin-left: 8px; }
+.info .mapa { padding: 0; overflow: hidden; }
+.mapa iframe { display: block; width: 100%; height: 240px; border: 0; }
+.mapa a { display: block; padding: 12px 22px; font-weight: 700; color: var(--azul); font-size: 15px; }
+@media (max-width: 980px) { .filtros .buscar { justify-content: stretch; } .filtros .buscar > * { flex: 1 1 160px; } }

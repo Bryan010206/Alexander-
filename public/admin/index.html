@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/estilos.css?v=6">
-  <link rel="stylesheet" href="/css/admin.css?v=7">
+  <link rel="stylesheet" href="/css/estilos.css?v=7">
+  <link rel="stylesheet" href="/css/admin.css?v=8">
 </head>
 <body class="panel">
   <!-- Ingreso con usuario y contraseña -->
@@ -127,7 +127,7 @@
           <label class="doble" id="cliente-existente" hidden>Cliente<select name="clienteId" id="sel-cliente"></select></label>
           <label>Precio de venta (sin IVA)<input name="precio" type="number" min="1" step="0.01" required></label>
           <label>Forma de pago<select name="formaPago"><option>Contado</option><option>Financiamiento bancario</option></select></label>
-          <label>Vendedor<select name="vendedor"><option>Carlos Alberto Torres Hernández</option><option>José Miguel Quineta Martínez</option></select></label>
+          <label>Vendedor<select name="vendedor" id="sel-vendedor"></select></label>
           <div class="calculo">
             <div><small>Precio</small><b id="v-precio">$0.00</b></div>
             <div><small>IVA débito fiscal 13%</small><b id="v-iva">$0.00</b></div>
@@ -152,7 +152,8 @@
       <!-- INTERESADOS -->
       <section class="vista" id="v-interesados">
         <div class="barra"><div><h1>Interesados</h1><p>Personas que pidieron prueba de manejo desde la página. Escríbeles y marca cómo va.</p></div>
-          <select id="f-interesados" aria-label="Filtrar por estado"><option value="activos">Nuevos y contactados</option><option value="todos">Todos</option><option value="Cerrado">Cerrados</option></select></div>
+          <div class="filtro-fila"><button class="btn-mini" type="button" id="btn-avisos">Activar avisos en esta computadora</button>
+          <select id="f-interesados" aria-label="Filtrar por estado"><option value="activos">Nuevos y contactados</option><option value="todos">Todos</option><option value="Cerrado">Cerrados</option></select></div></div>
         <div class="tarjeta tabla-wrap"><table id="t-interesados"></table></div>
       </section>
 
@@ -251,6 +252,6 @@
   <input type="file" id="foto-input" accept="image/jpeg,image/png,image/webp" hidden>
   <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
   <script src="/js/autos.js?v=4"></script>
-  <script src="/js/admin.js?v=5"></script>
+  <script src="/js/admin.js?v=6"></script>
 </body>
 </html>

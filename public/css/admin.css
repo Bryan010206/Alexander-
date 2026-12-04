@@ -206,3 +206,4 @@ td small { color: var(--texto-suave); font-size: 12.5px; }
 @media (max-width: 1100px) { .calculo b { font-size: 22px; } }
 @media (max-width: 480px) { .calculo { grid-template-columns: 1fr 1fr; } .calculo b { font-size: 19px; } }
 @media (max-width: 480px) { .descarga .btn { white-space: normal; text-align: center; align-self: stretch; } }
+.filtro-fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }

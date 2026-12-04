@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía contable · Autolote Royal</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilos.css?v=7">
+  <link rel="stylesheet" href="/css/admin.css?v=8">
+</head>
+<body class="panel">
+  <section class="login">
+    <form id="form-login">
+      <img src="/img/logo.png" alt="Autolote Royal">
+      <h1>Guía contable</h1>
+      <p>La guía muestra la contabilidad de la empresa. Entra con tu usuario del panel.</p>
+      <label class="campo-login">Usuario<input id="usuario" value="admin" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label class="campo-login">Contraseña<input id="clave" type="password" autocomplete="current-password" required></label>
+      <button class="btn btn-azul" type="submit">Entrar a la guía</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </form>
+  </section>
+  <script>
+    document.getElementById('form-login').addEventListener('submit', async e => {
+      e.preventDefault();
+      const boton = e.target.querySelector('button'), error = document.getElementById('login-error');
+      boton.disabled = true; error.textContent = '';
+      try {
+        const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usuario: document.getElementById('usuario').value, clave: document.getElementById('clave').value }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'No se pudo entrar.');
+        sessionStorage.setItem('sesion', JSON.stringify(j));     // también queda abierto el panel
+        location.reload();
+      } catch (err) { error.textContent = err.message; boton.disabled = false; }
+    });
+  </script>
+</body>
+</html>

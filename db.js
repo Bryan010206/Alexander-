@@ -39,7 +39,7 @@ function cadena() {
     const cfg = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
     if (cfg.postgres) return cfg.postgres;
   } catch {}
-  const e = new Error('Falta la conexión a la base de datos. En Vercel conecta la base en Storage y vuelve a publicar; en tu PC pon la cadena de la base en config.json → "postgres". La página ya funciona sola en https://alexander-psi-eight.vercel.app');
+  const e = new Error('Falta la conexión a la base de datos. En Vercel conecta la base en Storage y vuelve a publicar; en tu PC pon la cadena de la base en config.json → "postgres". La página ya funciona sola en https://autoloteroyal.vercel.app');
   e.number = 50090;
   throw e;
 }

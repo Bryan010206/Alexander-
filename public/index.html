@@ -9,8 +9,8 @@
   <meta property="og:site_name" content="Autolote Royal">
   <meta property="og:title" content="Autolote Royal · Autos seminuevos en San Miguel">
   <meta property="og:description" content="Vehículos seminuevos revisados en nuestro taller, con financiamiento y entrega con grúa. Mira el inventario en vivo.">
-  <meta property="og:url" content="https://alexander-psi-eight.vercel.app/">
-  <meta property="og:image" content="https://alexander-psi-eight.vercel.app/img/og.png">
+  <meta property="og:url" content="https://autoloteroyal.vercel.app/">
+  <meta property="og:image" content="https://autoloteroyal.vercel.app/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/estilos.css?v=6">
+  <link rel="stylesheet" href="/css/estilos.css?v=7">
 </head>
 <body>
   <header class="encabezado">
@@ -80,6 +80,15 @@
           <button class="chip" data-tipo="Compacto" aria-pressed="false">Compacto</button>
           <div class="buscar">
             <input class="campo-buscar" id="buscar" type="search" placeholder="Buscar marca o modelo" aria-label="Buscar marca o modelo">
+            <select class="orden" id="f-precio" aria-label="Precio máximo">
+              <option value="">Cualquier precio</option>
+              <option value="15000">Hasta $15,000</option>
+              <option value="20000">Hasta $20,000</option>
+              <option value="25000">Hasta $25,000</option>
+              <option value="30000">Hasta $30,000</option>
+              <option value="40000">Hasta $40,000</option>
+            </select>
+            <select class="orden" id="f-anio" aria-label="Año desde"><option value="">Cualquier año</option></select>
             <select class="orden" id="orden" aria-label="Ordenar">
               <option value="reciente">Más recientes</option>
               <option value="menor">Precio: menor a mayor</option>
@@ -150,6 +159,11 @@
           <div><small>Dirección</small><b>San Miguel, El Salvador</b></div>
           <div><small>Horario</small><b>Lunes a sábado · 8:00 a. m. – 6:00 p. m.</b></div>
           <div><small>Teléfono</small><b><a href="tel:+50375017840">7501-7840</a> · <a href="https://wa.me/50375017840" target="_blank" rel="noopener">WhatsApp</a></b></div>
+          <div class="mapa">
+            <iframe title="Mapa: San Miguel, El Salvador" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
+              src="https://maps.google.com/maps?q=San%20Miguel%2C%20El%20Salvador&amp;z=13&amp;hl=es&amp;output=embed"></iframe>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=San%20Miguel%2C%20El%20Salvador" target="_blank" rel="noopener">Abrir en Google Maps →</a>
+          </div>
         </div>
       </div>
     </section>
@@ -162,6 +176,6 @@
   </footer>
 
   <script src="/js/autos.js?v=4"></script>
-  <script src="/js/catalogo.js?v=4"></script>
+  <script src="/js/catalogo.js?v=5"></script>
 </body>
 </html>

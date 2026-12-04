@@ -9,6 +9,7 @@ async function cargar() {
     if (!r.ok) throw new Error((await r.json()).error || 'Error');
     autos = await r.json();
     indicadores();
+    llenarAnios();
     pintar();
     llenarCita();
   } catch (e) {
@@ -27,12 +28,16 @@ function indicadores() {
 function pintar() {
   const q = document.getElementById('buscar').value.trim().toLowerCase();
   const orden = document.getElementById('orden').value;
+  const maximo = +document.getElementById('f-precio').value || Infinity;
+  const desde = +document.getElementById('f-anio').value || 0;
   let lista = autos.filter(a => (tipoActivo === 'todos' || a.Tipo === tipoActivo) &&
-    (!q || `${a.Marca} ${a.Modelo} ${a.Codigo}`.toLowerCase().includes(q)));
+    (!q || `${a.Marca} ${a.Modelo} ${a.Codigo}`.toLowerCase().includes(q)) &&
+    a.PrecioVenta * (1 + IVA) <= maximo && a.Anio >= desde);
   if (orden === 'menor') lista.sort((a, b) => a.PrecioVenta - b.PrecioVenta);
   if (orden === 'mayor') lista.sort((a, b) => b.PrecioVenta - a.PrecioVenta);
   const g = document.getElementById('grilla');
-  if (!lista.length) { g.innerHTML = '<div class="vacio">No hay vehículos con ese filtro por ahora.</div>'; return; }
+  if (!lista.length) { g.innerHTML = '<div class="vacio">No hay vehículos con ese filtro por ahora. <button class="chip" type="button" id="limpiar">Quitar filtros</button></div>';
+    document.getElementById('limpiar').addEventListener('click', limpiarFiltros); return; }
   g.innerHTML = lista.map(a => `
     <article class="auto">
       <a class="auto-foto" href="/auto/${a.Codigo}" aria-label="Ver ${esc(a.Marca)} ${esc(a.Modelo)} ${a.Anio}">
@@ -55,14 +60,27 @@ function pintar() {
     </article>`).join('');
 }
 
-document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', 'false'));
+document.querySelectorAll('.chip[data-tipo]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.chip[data-tipo]').forEach(x => x.setAttribute('aria-pressed', 'false'));
   b.setAttribute('aria-pressed', 'true');
   tipoActivo = b.dataset.tipo;
   pintar();
 }));
 document.getElementById('buscar').addEventListener('input', pintar);
 document.getElementById('orden').addEventListener('change', pintar);
+document.getElementById('f-precio').addEventListener('change', pintar);
+document.getElementById('f-anio').addEventListener('change', pintar);
+function llenarAnios() {
+  const sel = document.getElementById('f-anio'), actual = sel.value;
+  const anios = [...new Set(autos.map(a => a.Anio))].sort((x, y) => y - x);
+  sel.innerHTML = '<option value="">Cualquier año</option>' + anios.map(y => `<option value="${y}">Del ${y} en adelante</option>`).join('');
+  if (anios.includes(+actual)) sel.value = actual;
+}
+function limpiarFiltros() {
+  document.getElementById('buscar').value = ''; document.getElementById('f-precio').value = ''; document.getElementById('f-anio').value = '';
+  document.querySelectorAll('.chip[data-tipo]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tipo === 'todos'));
+  tipoActivo = 'todos'; pintar();
+}
 // ---------- prueba de manejo ----------
 function llenarCita() {
   const sel = document.getElementById('cita-vehiculo');

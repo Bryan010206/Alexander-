@@ -1,9 +1,9 @@
 # Autolote Royal · Léeme
 
 La página vive en Vercel y no hace falta instalar nada:
-- Catálogo: https://alexander-psi-eight.vercel.app
-- Panel de compras y ventas: https://alexander-psi-eight.vercel.app/admin (con el PIN del panel)
-- Guía de exposición: https://alexander-psi-eight.vercel.app/guia
+- Catálogo: https://autoloteroyal.vercel.app
+- Panel de compras y ventas: https://autoloteroyal.vercel.app/admin (con el PIN del panel)
+- Guía de exposición: https://autoloteroyal.vercel.app/guia
 
 Todo lo que se registra en el panel queda guardado en la base en línea y se actualiza solo en la página, en la guía y en el Excel.
 

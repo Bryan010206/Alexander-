@@ -17,7 +17,7 @@ console.error = (...a) => { _err(...a); toFile(...a); };
 const app = express();
 const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: '15mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), { redirect: false }));
 
 // ---------- fotos de vehículos ----------
 // Las fotos nuevas se guardan dentro de la base de datos (tabla FotosVehiculos), así funcionan igual
@@ -70,11 +70,19 @@ const claveCorrecta = (clave, guardada) => {
   return h.length === Buffer.from(hash, 'hex').length && crypto.timingSafeEqual(h, Buffer.from(hash, 'hex'));
 };
 const ADMIN = { u: 'admin', n: 'Administrador', r: 'admin' };
+const leerCookie = (req, nombre) => {
+  const m = new RegExp('(?:^|;\\s*)' + nombre + '=([^;]+)').exec(req.get('cookie') || '');
+  return m ? decodeURIComponent(m[1]) : null;
+};
+const cookieSesion = (req, valor, segundos) => {
+  const segura = (req.get('x-forwarded-proto') || req.protocol) === 'https' ? '; Secure' : '';
+  return `sesion=${valor}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${segundos}${segura}`;
+};
 async function sesion(req) {
   const pin = req.get('x-admin-pin');
   if (pin && PIN() && pin === PIN()) return ADMIN;                          // Excel y llamadas viejas
   const a = req.get('authorization') || '';
-  const d = a.startsWith('Bearer ') ? leerToken(a.slice(7)) : null;
+  const d = leerToken(a.startsWith('Bearer ') ? a.slice(7) : leerCookie(req, 'sesion'));   // panel (token) o guía (cookie)
   if (!d) return null;
   if (d.u === 'admin') return ADMIN;
   const f = (await q('SELECT "Usuario", "Nombre", "Rol" FROM "Usuarios" WHERE "Usuario" = $1 AND "Activo"', [d.u]))[0];
@@ -108,22 +116,38 @@ const ok = fn => async (req, res) => {
 
 // ---------- Estado de la conexión (para revisar que todo esté bien; no muestra contraseñas) ----------
 app.get('/api/estado', async (req, res) => {
-  const estado = {
-    entorno: process.env.VERCEL ? 'Vercel' : 'PC',
-    variable: variableBase() || (process.env.VERCEL ? null : 'config.json'),
-    variablesPostgres: Object.keys(process.env).filter(k => /^postgres(ql)?:\/\//i.test(process.env[k] || '')),
-  };
+  const estado = { pagina: 'ok' };
   try {
-    const t = await q(`SELECT COUNT(*)::int AS n FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('Vehiculos','Ventas','Compras')`);
     estado.baseConectada = true;
-    estado.tablasCreadas = t[0].n === 3;
-    if (estado.tablasCreadas) estado.vehiculos = (await q('SELECT COUNT(*)::int AS n FROM "Vehiculos"'))[0].n;
-  } catch (e) { estado.baseConectada = false; estado.error = e.message; }
-  res.json(estado);
+    estado.vehiculos = (await q('SELECT COUNT(*)::int AS n FROM "Vehiculos"'))[0].n;
+  } catch (e) { estado.baseConectada = false; }
+  res.set('Cache-Control', 'no-store').json(estado);
 });
+
+// ---------- Fotos de referencia (dominio público, Wikimedia Commons) ----------
+// Si alguno de estos vehículos no tiene foto, el servidor la descarga una sola vez y la guarda en la base.
+const FOTOS_REFERENCIA = {
+  'VH-031': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/19_Hyundai_Santa_Fe_XL_Limited_Ultimate.jpg/1280px-19_Hyundai_Santa_Fe_XL_Limited_Ultimate.jpg',
+};
+let fotosRevisadas = false;
+async function fotosDeReferencia() {
+  if (fotosRevisadas) return;
+  fotosRevisadas = true;
+  const faltan = await q('SELECT "VehiculoId", "Codigo" FROM "Vehiculos" WHERE "Foto" IS NULL AND "Codigo" = ANY($1)', [Object.keys(FOTOS_REFERENCIA)]);
+  for (const v of faltan) {
+    try {
+      const r = await fetch(FOTOS_REFERENCIA[v.Codigo], { headers: { 'User-Agent': 'AutoloteRoyal/1.0 (proyecto academico UNIVO)' }, signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const buf = Buffer.from(await r.arrayBuffer());
+      await ponerFoto(v.VehiculoId, `data:image/jpeg;base64,${buf.toString('base64')}`);
+      console.log(`[FOTO] ${v.Codigo} ← foto de referencia`);
+    } catch (e) { fotosRevisadas = false; console.error('[FOTO] referencia', v.Codigo, e.message); }
+  }
+}
 
 // ---------- Catálogo público ----------
 app.get('/api/vehiculos', ok(async (req, res) => {
+  await fotosDeReferencia().catch(() => {});
   const estado = req.query.estado || 'Disponible';
   res.json(await q(`SELECT "VehiculoId", "Codigo", "Marca", "Modelo", "Anio", "Tipo", "Color", "Kilometraje", "Transmision",
                            "Combustible", "PrecioVenta", "Estado", "FechaIngreso", "Descripcion", "Foto"
@@ -154,7 +178,19 @@ app.post('/api/login', ok(async (req, res) => {
   }
   if (!s) { await espera(700); return res.status(401).json({ error: 'Usuario o contraseña incorrectos.' }); }
   console.log(`[LOGIN] ${s.u}`);
-  res.json({ token: firmar(s), usuario: s.u, nombre: s.n, rol: s.r });
+  const token = firmar(s);
+  res.set('Set-Cookie', cookieSesion(req, token, HORAS_SESION * 3600));   // la guía usa la misma sesión
+  res.json({ token, usuario: s.u, nombre: s.n, rol: s.r });
+}));
+app.post('/api/salir', (req, res) => { res.set('Set-Cookie', cookieSesion(req, '', 0)); res.json({ ok: true }); });
+app.get('/api/admin/vendedores', equipo, ok(async (req, res) => {
+  const usuarios = (await q('SELECT "Nombre" FROM "Usuarios" WHERE "Activo" ORDER BY "Nombre"')).map(u => u.Nombre);
+  const planilla = ['Carlos Alberto Torres Hernández', 'José Miguel Quineta Martínez'];      // vendedores de la planilla
+  res.json({ yo: req.usuario.n, lista: [...new Set([req.usuario.n, ...usuarios, ...planilla])] });
+}));
+app.get('/api/admin/interesados/nuevos', equipo, ok(async (req, res) => {
+  const r = (await q(`SELECT COUNT(*)::int AS n, MAX("InteresadoId") AS ultimo FROM "Interesados" WHERE "Estado" = 'Nuevo'`))[0];
+  res.json({ n: r.n, ultimo: r.ultimo || 0 });
 }));
 app.get('/api/sesion', equipo, (req, res) => res.json({ usuario: req.usuario.u, nombre: req.usuario.n, rol: req.usuario.r }));
 app.get('/api/admin/vehiculos', equipo, ok(async (req, res) => {
@@ -201,7 +237,7 @@ app.post('/api/admin/ventas', equipo, ok(async (req, res) => {
   const b = req.body || {};
   const v = (await q(`SELECT sp_registrar_venta($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) AS v`, [
     b.vehiculoId, b.fecha, vacio(b.clienteId), vacio(b.clienteNombre), vacio(b.clienteDUI), vacio(b.clienteTelefono),
-    vacio(b.clienteCorreo), vacio(b.precio), b.formaPago || 'Contado', vacio(b.vendedor)]))[0].v;
+    vacio(b.clienteCorreo), vacio(b.precio), b.formaPago || 'Contado', vacio(b.vendedor) || req.usuario.n]))[0].v;
   await q('UPDATE "Ventas" SET "RegistradoPor" = $1 WHERE "Numero" = $2', [req.usuario.n, v['N° venta']]);
   console.log(`[VENTA] ${v['N° venta']} · ${v.Codigo} ${v['Vehículo']} · $${v['Precio (sin IVA)']}`);
   res.json(v);
@@ -479,12 +515,12 @@ app.get('/api/excel/:vista', ok(async (req, res) => {
 }));
 
 // ---------- Guía de exposición: Excel contable + base de datos ----------
-app.get('/api/guia/excel', (req, res) => {
+app.get('/api/guia/excel', equipo, (req, res) => {
   try { res.json(contabilidad.leer()); }
   catch (e) { console.error('[Excel contable]', e.message); res.status(e.number === 50030 ? 404 : 500).json({ error: e.message }); }
 });
 
-app.get('/api/guia/bd', ok(async (req, res) => {
+app.get('/api/guia/bd', equipo, ok(async (req, res) => {
   const [ind, resumen, inventario, ventas, asientos] = await Promise.all([
     q('SELECT * FROM "vw_Indicadores"'),
     q('SELECT * FROM "vw_ResumenMensual" ORDER BY "Mes"'),
@@ -498,7 +534,12 @@ app.get('/api/guia/bd', ok(async (req, res) => {
   res.json({ indicadores: ind[0], resumenMensual: resumen, inventario, ultimasVentas: ventas, asientos: asientos[0], leido: new Date().toISOString() });
 }));
 
-app.get('/guia', (req, res) => res.sendFile(path.join(__dirname, 'public', 'guia', 'index.html')));
+// La guía muestra la contabilidad: se abre solo con la sesión del panel (misma contraseña)
+app.get(['/guia', '/guia/', '/guia/index.html'], ok(async (req, res) => {
+  const s = await sesion(req);
+  res.set('Cache-Control', 'no-store');
+  res.sendFile(path.join(__dirname, 'plantillas', s ? 'guia.html' : 'guia-login.html'));
+}));
 
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin', 'index.html')));
 

@@ -66,14 +66,70 @@ $('#form-login').addEventListener('submit', async e => {
   } catch (err) { $('#login-error').textContent = err.message; }
   finally { boton.disabled = false; }
 });
-function salir() { sessionStorage.removeItem('sesion'); sessionStorage.removeItem('pin'); sesion = null; $('#app').hidden = true; $('#login').hidden = false; }
+function salir() {
+  sessionStorage.removeItem('sesion'); sessionStorage.removeItem('pin'); sesion = null;
+  fetch('/api/salir', { method: 'POST' }).catch(() => {});          // cierra también la guía
+  clearInterval(vigilante); $('#app').hidden = true; $('#login').hidden = false;
+}
 $('#btn-salir').addEventListener('click', salir);
 function entrar() {
   $('#login').hidden = true; $('#app').hidden = false;
   $('#quien').innerHTML = `${esc(sesion.nombre)}<small>Usuario ${esc(sesion.usuario)} · ${esAdmin() ? 'administrador' : 'vendedor'}</small>`;
   document.querySelectorAll('[data-rol="admin"]').forEach(el => { el.hidden = !esAdmin(); });
   iniciar();
+  vigilarInteresados();
 }
+
+// ---------- aviso cuando llega un interesado (revisa cada 45 segundos mientras el panel está abierto) ----------
+let vigilante = null, ultimoInteresado = null;
+const TITULO = document.title;
+function sonar() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1175].forEach((f, i) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.frequency.value = f; o.connect(g); g.connect(c.destination);
+      g.gain.setValueAtTime(0.0001, c.currentTime + i * 0.18);
+      g.gain.exponentialRampToValueAtTime(0.25, c.currentTime + i * 0.18 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + i * 0.18 + 0.16);
+      o.start(c.currentTime + i * 0.18); o.stop(c.currentTime + i * 0.18 + 0.17);
+    });
+  } catch {}
+}
+async function revisarInteresados() {
+  if (!sesion) return;
+  try {
+    const { n, ultimo } = await api('/api/admin/interesados/nuevos');
+    globo(n);
+    document.title = n ? `(${n}) ${TITULO}` : TITULO;
+    if (ultimoInteresado !== null && ultimo > ultimoInteresado) {
+      sonar();
+      aviso('Nuevo interesado', `Alguien pidió una prueba de manejo. <a href="#" data-ir="interesados" style="color:#fff;font-weight:700;text-decoration:underline">Ver interesados →</a>`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const noti = new Notification('Autolote Royal · nuevo interesado', { body: 'Alguien pidió una prueba de manejo desde la página.', icon: '/img/favicon.png' });
+        noti.onclick = () => { window.focus(); mostrar('interesados'); noti.close(); };
+      }
+      if (document.querySelector('#v-interesados.activa')) cargarInteresados();
+    }
+    ultimoInteresado = ultimo;
+  } catch {}
+}
+function vigilarInteresados() {
+  clearInterval(vigilante); ultimoInteresado = null;
+  revisarInteresados(); vigilante = setInterval(revisarInteresados, 45000);
+  pintarBotonAvisos();
+}
+function pintarBotonAvisos() {
+  const b = $('#btn-avisos');
+  if (!('Notification' in window)) { b.hidden = true; return; }
+  b.textContent = Notification.permission === 'granted' ? 'Avisos activados ✓' : Notification.permission === 'denied' ? 'Avisos bloqueados en el navegador' : 'Activar avisos en esta computadora';
+  b.disabled = Notification.permission !== 'default';
+}
+$('#btn-avisos').addEventListener('click', async () => {
+  await Notification.requestPermission(); pintarBotonAvisos();
+  if (Notification.permission === 'granted') aviso('Avisos activados', 'Cuando alguien pida una prueba de manejo te sale un aviso y suena, mientras el panel esté abierto.');
+});
+document.addEventListener('click', e => { const a = e.target.closest('[data-ir]'); if (a) { e.preventDefault(); mostrar(a.dataset.ir); } });
 
 // ---------- navegación ----------
 document.querySelectorAll('.lateral button[data-vista]').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.vista)));
@@ -342,6 +398,8 @@ async function prepararVenta() {
   vehiculos = (await api('/api/admin/vehiculos')).filter(v => v.Estado === 'Disponible');
   $('#sel-vehiculo').innerHTML = vehiculos.map(v => `<option value="${v.VehiculoId}">${v.Codigo} · ${esc(v.Marca)} ${esc(v.Modelo)} ${v.Anio} · ${dinero(v.PrecioVenta)}</option>`).join('')
     || '<option value="">No hay vehículos disponibles</option>';
+  const vend = await api('/api/admin/vendedores');
+  $('#sel-vendedor').innerHTML = vend.lista.map(n => `<option ${n === vend.yo ? 'selected' : ''}>${esc(n)}</option>`).join('');
   const clientes = await api('/api/admin/clientes');
   $('#sel-cliente').innerHTML = clientes.map(c => `<option value="${c.ClienteId}">${esc(c.Nombre)}${c.DUI ? ' · ' + esc(c.DUI) : ''}</option>`).join('');
   elegirVehiculo();
@@ -375,7 +433,7 @@ fv.addEventListener('submit', async e => {
     ultimoNuevo = v['N° venta'];
     aviso(`Venta ${v['N° venta']} guardada`, `${esc(v.Codigo)} · ${esc(v['Vehículo'])} vendido a ${esc(v.Cliente)}. Utilidad bruta ${dinero(v['Utilidad bruta'])}.
       <a href="/admin/comprobante.html?n=${encodeURIComponent(v['N° venta'])}" target="_blank" rel="noopener" style="display:block;margin-top:8px;color:#fff;font-weight:700;text-decoration:underline">Abrir comprobante →</a>`);
-    fv.reset(); fv.fecha.value = hoy();
+    fv.reset(); fv.fecha.value = hoy(); prepararVenta().catch(() => {});
     mostrar('ventas');
   } catch (err) { avisoError('No se guardó la venta', err); }
 });

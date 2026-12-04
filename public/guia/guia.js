@@ -283,6 +283,7 @@ function pintarBD(b) {
 
 async function traer(url) {
   const r = await fetch(url, { cache: 'no-store' });
+  if (r.status === 401) { location.reload(); throw new Error('Tu sesión terminó.'); }   // vuelve a pedir la contraseña
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
   return j;
